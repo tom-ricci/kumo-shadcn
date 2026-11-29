@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { BookOpen, GitBranch, Moon, Sun } from "lucide-react";
 import { Badge } from "@/components/ui/badge/badge";
 import { Banner } from "@/components/ui/banner/banner";
@@ -7,63 +7,30 @@ import { ClipboardText } from "@/components/ui/clipboard-text/clipboard-text";
 import { CodeBlock } from "@/components/ui/code/code";
 import { LayerCard } from "@/components/ui/layer-card/layer-card";
 import { Link } from "@/components/ui/link/link";
-import { Tabs } from "@/components/ui/tabs/tabs";
 import { Text } from "@/components/ui/text/text";
 
 const SITE = "https://kumo-shadcn.thomasricci.dev";
 const REPO = "https://github.com/tom-ricci/kumo-shadcn";
 const KUMO_DOCS = "https://kumo-ui.com";
 
-const INSTALL: Record<
-    string,
-    { label: string | ReactNode; code: string; lang: "bash" | "jsonc" }[]
-> = {
-    url: [
-        {
-            label: "Add a theme by URL:",
-            code: `npx shadcn@latest add ${SITE}/r/kumo-theme.json`,
-            lang: "bash",
-        },
-        {
-            label: "Add your components:",
-            code: `npx shadcn@latest add ${SITE}/r/button.json`,
-            lang: "bash",
-        },
-    ],
-    namespace: [
-        {
-            label: (
-                <>
-                    Add the registry to your <code>components.json</code> file:
-                </>
-            ),
-            code: `{\n  "registries": {\n    "@kumo-shadcn": "${SITE}/r/{name}.json"\n  }\n}`,
-            lang: "jsonc",
-        },
-        {
-            label: "Then add a theme:",
-            code: `npx shadcn@latest add @kumo-shadcn/kumo-theme`,
-            lang: "bash",
-        },
-        {
-            label: "And your components:",
-            code: `npx shadcn@latest add @kumo-shadcn/button`,
-            lang: "bash",
-        },
-    ],
-    github: [
-        {
-            label: "Add a theme by GitHub repo:",
-            code: "npx shadcn@latest add tom-ricci/kumo-shadcn/kumo-theme",
-            lang: "bash",
-        },
-        {
-            label: "And your components:",
-            code: "npx shadcn@latest add tom-ricci/kumo-shadcn/button",
-            lang: "bash",
-        },
-    ],
-};
+const INSTALL: { label: string; code: string; lang: "bash" }[] = [
+    {
+        label:
+            "First, add the registry from the shadcn directory:",
+        code: "npx shadcn registry add @kumo-shadcn",
+        lang: "bash",
+    },
+    {
+        label: "Then add a theme:",
+        code: "npx shadcn add @kumo-shadcn/kumo-binding",
+        lang: "bash",
+    },
+    {
+        label: "And your components:",
+        code: "npx shadcn add @kumo-shadcn/button",
+        lang: "bash",
+    },
+];
 
 const THEMES = [
     {
@@ -76,7 +43,7 @@ const THEMES = [
     },
     {
         name: "kumo-binding",
-        text: "Derives Kumo's design tokens from your ShadCN tokens. This is a slightly lossy conversion but we do our best to make it look good.",
+        text: "Derives Kumo's design tokens from your shadcn tokens. This is a slightly lossy conversion but we do our best to make it look good.",
     },
 ];
 
@@ -114,7 +81,6 @@ function useDarkMode() {
 
 export function App() {
     const [dark, setDark] = useDarkMode();
-    const [method, setMethod] = useState("url");
 
     return (
         <div className="mx-auto grid max-w-3xl gap-6 px-4 py-10 sm:px-6">
@@ -176,17 +142,7 @@ export function App() {
                     Start from a shadcn project with CLI version 4.23 or later,
                     choose a theme, and add your components.
                 </Text>
-                <Tabs
-                    variant="segmented"
-                    tabs={[
-                        { value: "url", label: "By URL" },
-                        { value: "namespace", label: "@kumo-shadcn namespace" },
-                        { value: "github", label: "GitHub" },
-                    ]}
-                    selectedValue={method}
-                    onValueChange={setMethod}
-                />
-                {INSTALL[method].map((step) => (
+                {INSTALL.map((step) => (
                     <div key={step.code} className="grid gap-2">
                         <Text>{step.label}</Text>
                         <CodeBlock lang={step.lang} code={step.code} />
@@ -207,8 +163,8 @@ export function App() {
 
             <Section title="Theme">
                 <Text>
-                    Kumo is not directly ShadCN compatible. It uses its own
-                    design tokens that don't map perfectly with ShadCN. So, this
+                    Kumo is not directly shadcn compatible. It uses its own
+                    design tokens that don't map perfectly with shadcn. So, this
                     registry provides a few themes to choose from. Each theme
                     pulls in <code>kumo-base</code> and makes modifications on
                     top of it. <code>kumo-base</code> does its best to avoid
@@ -237,7 +193,7 @@ export function App() {
 
             <Section title="Icons">
                 <Text>
-                    Kumo uses Phosphor icons by default. ShadCN allows users to
+                    Kumo uses Phosphor icons by default. shadcn allows users to
                     choose from multiple icon libraries, so we've tastefully
                     mapped Lucide, Tabler, Hugeicons, and Remixicon icons to
                     each Phosphor icon Kumo uses. <code>kumo-shadcn</code> will
