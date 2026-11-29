@@ -209,7 +209,11 @@ export function App() {
                 <Banner
                     variant="alert"
                     title="React Server Components"
-                    description={`Kumo doesn't prepend all components with "use client";, so you might have to wrap Kumo components with client-side components.`}
+                    description={
+                        <>
+                            Kumo doesn't prepend all components with <code>"use client";</code>, so you might have to wrap Kumo components with client-side components.
+                        </>
+                    }
                 />
                 <Banner
                     variant="error"
