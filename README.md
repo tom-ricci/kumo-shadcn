@@ -1,5 +1,10 @@
 # kumo-shadcn
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/hero-dark.png">
+  <img alt="kumo-shadcn: Kumo components such as a table, calendar, switches and form fields on a grid, with the name in the middle" src=".github/assets/hero-light.png">
+</picture>
+
 A [shadcn](https://ui.shadcn.com) registry for [Kumo](https://kumo-ui.com), Cloudflare's React component
 library. Like any shadcn component, each Kumo component is copied into your project as source. No more
 installing `@cloudflare/kumo`!
