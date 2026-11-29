@@ -181,7 +181,7 @@ export function App() {
 
             <Section title="Buttons">
                 <Text>
-                    Remember <Link href="https://x.com/nandafyi/status/2068046018923610504">this tweet</a>?
+                    Remember <Link href="https://x.com/nandafyi/status/2068046018923610504">this tweet</Link>?
                     This registry lets you control Kumo's button bevel. By default, primary and destructive buttons
                     have bevels. You can make them flat by setting `--kumo-button-bevel` to 0. Set it to 1 to bring
                     the bevel back. You can even interpolate between flat and beveled by setting it to a number
