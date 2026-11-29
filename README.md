@@ -22,11 +22,16 @@ of these works:
 # by URL
 npx shadcn@latest add https://kumo-shadcn.thomasricci.dev/r/kumo-theme.json
 npx shadcn@latest add https://kumo-shadcn.thomasricci.dev/r/button.json
+```
 
+```bash
 # by GitHub repo
 npx shadcn@latest add tom-ricci/kumo-shadcn/kumo-theme
 npx shadcn@latest add tom-ricci/kumo-shadcn/button
 ```
+
+```bash
+# by namespace
 
 Or add the namespace to `components.json`:
 
@@ -55,13 +60,14 @@ The full list of items is in https://kumo-shadcn.thomasricci.dev/r/registry.json
 ## Themes
 
 Kumo isn't directly shadcn compatible: it uses its own design tokens, which don't map perfectly onto
-shadcn's. So the registry provides a few themes. Install exactly one. Each pulls in `kumo-base` and builds
-on it. `kumo-base` avoids touching *your* CSS: everything it adds is named `kumo-…`, so your `text-sm`,
-`transition` and class names stay yours.
+shadcn's. So, the registry provides a few themes you can use to make integrating it into your project easier. 
+Each theme pulls in the `kumo-base` theme (which sets up the Kumo design system) and builds on top of it. Since
+the Kumo design system is different than shadcn, the registry takes great care to make sure its CSS doesn't
+override *your* CSS. Everything it adds is named `kumo-...`, so your `text-sm`, `transition` and class names 
+stay yours.
 
 - **`kumo-theme`**: Kumo's default theme.
-- **`kumo-cloudflare`**: Cloudflare's products use slightly different colors than Kumo's defaults (one
-  highlight shade for hover/selected states, a canvas-colored sidebar). This is that.
+- **`kumo-cloudflare`**: Cloudflare's products use slightly different colors than Kumo's defaults. This is that.
 - **`kumo-binding`**: derives Kumo's design tokens from your shadcn tokens. It's a slightly lossy
   conversion, but tuned to look good.
 
