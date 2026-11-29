@@ -5,105 +5,95 @@
 
 # kumo-shadcn
 
-A [shadcn](https://ui.shadcn.com) registry for [Kumo](https://kumo-ui.com), Cloudflare's React component
-library. Like any shadcn component, each Kumo component is copied into your project as source. No more
-installing `@cloudflare/kumo`!
+A [shadcn](https://ui.shadcn.com) registry for [Kumo](https://kumo-ui.com), Cloudflare's React component library. Like any shadcn component, each Kumo component is copied into your project as source. No more installing `@cloudflare/kumo`!
 
 Not affiliated with or endorsed by Cloudflare.
 
-Docs: https://kumo-shadcn.thomasricci.dev · Browse the components: https://kumo-ui.com
+Docs: https://kumo-shadcn.thomasricci.dev · Browse Kumo's components: https://kumo-ui.com
 
 ## Install
 
-Start from a shadcn project with CLI version 4.23 or later, choose a theme, and add your components. Any
-of these works:
+First, add the registry from the shadcn directory:
 
 ```bash
-# by URL
-npx shadcn@latest add https://kumo-shadcn.thomasricci.dev/r/kumo-theme.json
-npx shadcn@latest add https://kumo-shadcn.thomasricci.dev/r/button.json
+npx shadcn registry add @kumo-shadcn
 ```
+
+Then add a theme:
 
 ```bash
-# by GitHub repo
-npx shadcn@latest add tom-ricci/kumo-shadcn/kumo-theme
-npx shadcn@latest add tom-ricci/kumo-shadcn/button
+npx shadcn add @kumo-shadcn/kumo-binding
 ```
+
+And your components:
 
 ```bash
-# by namespace
-
-Or add the namespace to `components.json`:
-
-```jsonc
-{
-  "registries": {
-    "@kumo-shadcn": "https://kumo-shadcn.thomasricci.dev/r/{name}.json"
-  }
-}
+npx shadcn add @kumo-shadcn/button
 ```
 
-```bash
-npx shadcn@latest add @kumo-shadcn/kumo-theme
-npx shadcn@latest add @kumo-shadcn/button
-```
-
-Then import your components:
+Finally, import your components:
 
 ```tsx
 import { Button } from "@/components/ui/button/button"
 ```
 
-The full list of items is in https://kumo-shadcn.thomasricci.dev/r/registry.json. Kumo's providers
-(link, locale, portal) are in `@/lib/kumo`, e.g. `import { LinkProvider } from "@/lib/kumo/link-provider"`.
+You can find the full list of components in [`registry.json`](./public/r/registry.json).
 
-## Themes
+## Theme
 
-Kumo isn't directly shadcn compatible: it uses its own design tokens, which don't map perfectly onto
-shadcn's. So, the registry provides a few themes you can use to make integrating it into your project easier. 
-Each theme pulls in the `kumo-base` theme (which sets up the Kumo design system) and builds on top of it. Since
-the Kumo design system is different than shadcn, the registry takes great care to make sure its CSS doesn't
-override *your* CSS. Everything it adds is named `kumo-...`, so your `text-sm`, `transition` and class names 
-stay yours.
+Kumo is not directly shadcn compatible. It uses its own design tokens that don't map perfectly with shadcn. So, this registry provides a few themes to choose from. Each theme pulls in `kumo-base` and makes modifications on top of it. `kumo-base` does its best to avoid messing with _your_ CSS, so we prepend conflicting classnames with `kumo-`.
 
-- **`kumo-theme`**: Kumo's default theme.
-- **`kumo-cloudflare`**: Cloudflare's products use slightly different colors than Kumo's defaults. This is that.
-- **`kumo-binding`**: derives Kumo's design tokens from your shadcn tokens. It's a slightly lossy
-  conversion, but tuned to look good.
+The available themes are:
 
-To switch themes, delete the old theme's rules from `@layer base` in your CSS file, then add the new one
-(the CLI adds rules but never removes them).
+### kumo-theme
 
-**Button bevel.** Kumo's primary and destructive buttons have a bevel. Set `--kumo-button-bevel` to `0`
-for flat buttons (`1` or unset is Kumo's bevel; values in between scale it). It's an inherited CSS
-variable, so set it on `:root`, on part of the page, or on one button (`className="[--kumo-button-bevel:0]"`).
+Kumo's default theme.
+
+### kumo-cloudflare
+
+Cloudflare's products use slightly different colors than Kumo's default colors. This is that.
+
+### kumo-binding
+
+Derives Kumo's design tokens from your shadcn tokens. This is a slightly lossy conversion but we do our best to make it look good.
+
+## Buttons
+
+Remember [this tweet](https://x.com/nandafyi/status/2068046018923610504)? This registry lets you control Kumo's button bevel. By default, primary and destructive buttons have bevels. You can make them flat by setting `--kumo-button-bevel` to 0. Set it to 1 to bring the bevel back. You can even interpolate between flat and beveled by setting it to a number between 0 and 1.
 
 ## Icons
 
-Kumo uses Phosphor icons. shadcn lets you choose an icon library, so every Phosphor icon Kumo uses is
-mapped to Lucide, Tabler, Hugeicons and Remix Icon too. kumo-shadcn uses whichever library is set as
-`iconLibrary` in `components.json`, so set it (and install its package; `shadcn init` does both) before
-adding Kumo components. To switch later, run `npx shadcn@latest migrate icons`, then re-add `kumo-icons`
-with `--overwrite`.
+Kumo uses Phosphor icons by default. shadcn allows users to choose from multiple icon libraries, so we've tastefully mapped Lucide, Tabler, Hugeicons, and Remixicon icons to each Phosphor icon Kumo uses. `kumo-shadcn` will use whatever icon library you have set in `components.json`.
 
 ## Caveats
 
-- **Vite's strict TypeScript settings.** Kumo's code is copied as it is. Vite's default tsconfig rejects
-  parts of it: set `erasableSyntaxOnly`, `verbatimModuleSyntax` and `noUnusedParameters` to `false` in
-  `tsconfig.app.json`. Next.js builds as the template comes.
-- **React Server Components.** Kumo doesn't mark its components with `"use client"`, so render them from
-  your own client components, not directly from a Server Component.
-- **Tailwind prefix isn't supported.** Kumo keeps most of its classes in variant objects that the shadcn
-  CLI's prefix transform doesn't reach, so those classes produce no styles.
-- **`kumo-binding` requires CSS variables.** It reads your shadcn variables, so `tailwind.cssVariables`
-  must be `true` in `components.json`.
+> [!WARNING]
+>  
+> ### Vite's strict TypeScript settings
+> 
+> Kumo's code is copied as it is. Vite's default tsconfig and linter rules may throw errors for certain components.
+
+> [!WARNING]
+>
+> ### React Server Components
+>
+> Kumo doesn't prepend all components with `"use client";`, so you might have to wrap Kumo components with client-side components.
+
+> [!CAUTION]
+>
+> ### Tailwind prefix is not supported
+>
+> Kumo keeps most of its classes in variant objects that the shadcn CLI's prefix transform doesn't reach, so those classes produce no styles.
+
+> [!NOTE]
+>
+> ### kumo-binding requires CSS variables
+>
+> The kumo-binding theme depends on CSS variables, so `tailwind.cssVariables` must be true in `components.json` if you want this theme to work.
 
 ## Updates
 
-The registry is kept up to date with upstream Kumo: CI rebuilds it every day from the latest Kumo release,
-and new or changed components are ported automatically and tested before anything is published. Like any
-shadcn component, your copy doesn't change by itself: run `shadcn add <item> --overwrite` to take an
-update, and check the diff.
+We intend to keep `kumo-shadcn` up-to-date with upstream Kumo. CI rebuilds this registry each day. If there are any new Kumo components, they are automatically ported and go through a series of tests to make sure they work properly. If this fails, they get ported manually.
 
 ## Development
 
@@ -193,8 +183,4 @@ namespace and the repository URL are set in one place:
 
 ## License
 
-The registry's own code is [MIT](LICENSE) licensed. The component files are copied from Kumo, which is
-also MIT licensed, copyright Cloudflare, Inc.; each file ships with Cloudflare's original license notice
-(placed after the file's first statement, because the shadcn CLI drops comments before it), also in
-[`registry/kumo/LICENSE-KUMO`](registry/kumo/LICENSE-KUMO). Keep those headers when you change the files.
-"Cloudflare" and "Kumo" are Cloudflare's trademarks.
+The registry's own code is MIT licensed. The component files are copied from Kumo, which is also MIT licensed, copyright Cloudflare, Inc.; each file ships with Cloudflare's original license. "Cloudflare" and "Kumo" are Cloudflare's trademarks.
