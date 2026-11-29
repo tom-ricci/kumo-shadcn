@@ -16,18 +16,18 @@ const KUMO_DOCS = "https://kumo-ui.com";
 const INSTALL: { label: string; code: string; lang: "bash" }[] = [
     {
         label:
-            "Add the registry. It's in shadcn's registry directory, so its name is enough:",
-        code: "npx shadcn@latest registry add @kumo-shadcn",
+            "First, add the registry from the shadcn directory:",
+        code: "npx shadcn registry add @kumo-shadcn",
         lang: "bash",
     },
     {
         label: "Then add a theme:",
-        code: "npx shadcn@latest add @kumo-shadcn/kumo-theme",
+        code: "npx shadcn add @kumo-shadcn/kumo-binding",
         lang: "bash",
     },
     {
         label: "And your components:",
-        code: "npx shadcn@latest add @kumo-shadcn/button",
+        code: "npx shadcn add @kumo-shadcn/button",
         lang: "bash",
     },
 ];
@@ -43,7 +43,7 @@ const THEMES = [
     },
     {
         name: "kumo-binding",
-        text: "Derives Kumo's design tokens from your ShadCN tokens. This is a slightly lossy conversion but we do our best to make it look good.",
+        text: "Derives Kumo's design tokens from your shadcn tokens. This is a slightly lossy conversion but we do our best to make it look good.",
     },
 ];
 
@@ -163,8 +163,8 @@ export function App() {
 
             <Section title="Theme">
                 <Text>
-                    Kumo is not directly ShadCN compatible. It uses its own
-                    design tokens that don't map perfectly with ShadCN. So, this
+                    Kumo is not directly shadcn compatible. It uses its own
+                    design tokens that don't map perfectly with shadcn. So, this
                     registry provides a few themes to choose from. Each theme
                     pulls in <code>kumo-base</code> and makes modifications on
                     top of it. <code>kumo-base</code> does its best to avoid
@@ -193,7 +193,7 @@ export function App() {
 
             <Section title="Icons">
                 <Text>
-                    Kumo uses Phosphor icons by default. ShadCN allows users to
+                    Kumo uses Phosphor icons by default. shadcn allows users to
                     choose from multiple icon libraries, so we've tastefully
                     mapped Lucide, Tabler, Hugeicons, and Remixicon icons to
                     each Phosphor icon Kumo uses. <code>kumo-shadcn</code> will
