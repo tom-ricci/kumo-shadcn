@@ -135,7 +135,8 @@ a new Kumo release rebuilds everything after it. CI runs with `--force`.
 ### How the registry is generated
 
 [`packages/registry/src/generate.ts`](packages/registry/src/generate.ts) reads Kumo's source with the
-TypeScript compiler and PostCSS. It never runs Kumo's code and uses no AI. Per component it:
+TypeScript compiler and PostCSS. It never runs Kumo's code and uses no lossy transformations (like
+manual, human-written ones, or agent-written ones), only deterministic, hardcoded ones. Per component it:
 
 - copies the source files (not tests or stories) and rewrites imports: components to
   `@/components/ui/<name>/<file>`, helpers to `@/lib/kumo/<file>`, `cn` to `@/lib/utils`, Phosphor to
