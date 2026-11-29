@@ -138,17 +138,12 @@ export function App() {
             </header>
 
             <Section title="Install">
-                <Text>
-                    Start from a shadcn project with CLI version 4.23 or later,
-                    choose a theme, and add your components.
-                </Text>
                 {INSTALL.map((step) => (
                     <div key={step.code} className="grid gap-2">
                         <Text>{step.label}</Text>
                         <CodeBlock lang={step.lang} code={step.code} />
                     </div>
                 ))}
-                <hr className="border-kumo-fill" />
                 <Text>Finally, import your components: </Text>
                 <CodeBlock
                     lang={"tsx"}
@@ -171,6 +166,9 @@ export function App() {
                     messing with <em>your</em> CSS, so we prepend conflicting
                     classnames with <code>kumo-</code>.
                 </Text>
+                <Text>
+                    The available themes are:
+                </Text>
                 <ul className="grid gap-3">
                     {THEMES.map((t) => (
                         <li key={t.name} className="grid gap-1">
@@ -183,7 +181,7 @@ export function App() {
 
             <Section title="Buttons">
                 <Text>
-                    Remember <a href="https://x.com/nandafyi/status/2068046018923610504/photo/1">this tweet</a>?
+                    Remember <Link href="https://x.com/nandafyi/status/2068046018923610504">this tweet</a>?
                     This registry lets you control Kumo's button bevel. By default, primary and destructive buttons
                     have bevels. You can make them flat by setting `--kumo-button-bevel` to 0. Set it to 1 to bring
                     the bevel back. You can even interpolate between flat and beveled by setting it to a number
