@@ -225,7 +225,7 @@ export function App() {
                     description={
                         <>
                             The kumo-binding theme depends on CSS variables, so
-                            tailwind.cssVariables must be true in{" "}
+                            <code>tailwind.cssVariables</code> must be true in{" "}
                             <code>components.json</code> if you want this theme
                             to work.
                         </>
