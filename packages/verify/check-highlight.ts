@@ -41,11 +41,10 @@ const urls = await Promise.all(
         const server = createServer(async (req, res) => {
           const path = new URL(req.url ?? "/", "http://x").pathname;
           const file = join(dir, path.includes("..") || path === "/" ? "index.html" : path);
-          try {
-            res.writeHead(200, { "content-type": types[extname(file)] ?? "application/octet-stream" }).end(await readFile(file));
-          } catch {
-            res.writeHead(200, { "content-type": "text/html" }).end(await readFile(join(dir, "index.html")));
-          }
+          // Read before writing headers, so a missing file can still fall back to index.html.
+          const body = await readFile(file).catch(() => null);
+          if (body) res.writeHead(200, { "content-type": types[extname(file)] ?? "application/octet-stream" }).end(body);
+          else res.writeHead(200, { "content-type": "text/html" }).end(await readFile(join(dir, "index.html")));
         });
         server.listen(0, "127.0.0.1", () => resolve(`http://127.0.0.1:${(server.address() as { port: number }).port}/`));
         server.unref();
@@ -57,19 +56,52 @@ const urls = await Promise.all(
 const profile = await mkdtemp(join(tmpdir(), "kumo-highlight-"));
 const chrome = spawn(process.env.CHROMIUM ?? "chromium", ["--headless", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--window-size=1000,1400",
   // Headless reports no hover-capable pointer, and Tailwind wraps hover: in @media (hover: hover).
-  "--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4", "about:blank"], { stdio: "ignore" });
-let targets: { type: string; webSocketDebuggerUrl: string }[] = [];
-for (let i = 0; i < 100 && !targets.some((t) => t.type === "page"); i++) {
-  await sleep(200);
-  const devtoolsPort = (await readFile(join(profile, "DevToolsActivePort"), "utf8").catch(() => "")).split("\n")[0];
-  if (devtoolsPort) targets = await fetch(`http://127.0.0.1:${devtoolsPort}/json`).then((r) => r.json()).catch(() => []);
-}
-const ws = new WebSocket(targets.find((t) => t.type === "page")!.webSocketDebuggerUrl);
-await new Promise((r) => ws.addEventListener("open", r, { once: true }));
+  "--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4"], { stdio: ["ignore", "ignore", "pipe"] });
+// Chromium prints "DevTools listening on ws://..." to stderr once its DevTools
+// endpoint is up: wait for that line instead of polling. If Chromium exits or
+// fails to start first, fail with what it printed. The timeout is only a
+// backstop for a browser that hangs without saying anything.
+let chromeLog = "";
+let finished = false;
+const fail = (why: string): never => {
+  console.log(`FAIL highlight: ${why}${chromeLog.trim() ? `\nChromium said:\n${chromeLog.trim()}` : ""}`);
+  finished = true;
+  chrome.kill();
+  process.exit(1);
+};
+chrome.on("error", (e) => fail(`could not start Chromium (${e.message})`));
+chrome.on("exit", (code, signal) => finished || fail(`Chromium exited (${signal ?? `code ${code}`})`));
+const browserUrl = await new Promise<string>((resolve) => {
+  const timer = setTimeout(() => fail("Chromium printed no DevTools address within 120 s"), 120_000);
+  chrome.stderr!.setEncoding("utf8").on("data", (chunk: string) => {
+    chromeLog = (chromeLog + chunk).slice(-4000); // keep draining so Chromium never blocks on a full pipe
+    const url = chromeLog.match(/DevTools listening on (ws:\/\/\S+)/)?.[1];
+    if (url) {
+      clearTimeout(timer);
+      resolve(url);
+    }
+  });
+});
+// Open our own page through the browser connection, then talk to that page.
+const opened = (url: string) =>
+  new Promise<WebSocket>((resolve) => {
+    const socket = new WebSocket(url);
+    socket.addEventListener("open", () => resolve(socket), { once: true });
+    socket.addEventListener("error", () => fail(`could not connect to DevTools at ${url}`), { once: true });
+  });
+const browser = await opened(browserUrl);
+const targetId = await new Promise<string>((resolve) => {
+  browser.addEventListener("message", (e) => {
+    const msg = JSON.parse(String(e.data));
+    if (msg.id === 1) msg.result?.targetId ? resolve(msg.result.targetId) : fail(`could not open a page (${JSON.stringify(msg.error)})`);
+  });
+  browser.send(JSON.stringify({ id: 1, method: "Target.createTarget", params: { url: "about:blank" } }));
+});
+browser.close();
+const ws = await opened(`${new URL(browserUrl).origin}/devtools/page/${targetId}`);
 let nextId = 0;
 const pending = new Map<number, (v: any) => void>();
 // If the browser goes away mid-run, fail now instead of waiting on replies that never come.
-let finished = false;
 ws.addEventListener("close", () => {
   if (finished) return;
   console.log("FAIL highlight: the browser closed the DevTools connection");
