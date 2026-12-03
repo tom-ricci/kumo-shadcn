@@ -41,11 +41,10 @@ const urls = await Promise.all(
         const server = createServer(async (req, res) => {
           const path = new URL(req.url ?? "/", "http://x").pathname;
           const file = join(dir, path.includes("..") || path === "/" ? "index.html" : path);
-          try {
-            res.writeHead(200, { "content-type": types[extname(file)] ?? "application/octet-stream" }).end(await readFile(file));
-          } catch {
-            res.writeHead(200, { "content-type": "text/html" }).end(await readFile(join(dir, "index.html")));
-          }
+          // Read before writing headers, so a missing file can still fall back to index.html.
+          const body = await readFile(file).catch(() => null);
+          if (body) res.writeHead(200, { "content-type": types[extname(file)] ?? "application/octet-stream" }).end(body);
+          else res.writeHead(200, { "content-type": "text/html" }).end(await readFile(join(dir, "index.html")));
         });
         server.listen(0, "127.0.0.1", () => resolve(`http://127.0.0.1:${(server.address() as { port: number }).port}/`));
         server.unref();
