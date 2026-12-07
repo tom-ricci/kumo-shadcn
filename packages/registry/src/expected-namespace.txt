@@ -28,6 +28,10 @@ class .skeleton-line -> .kumo-skeleton-line (1 uses)
 drop --color-blue-400 (same value as Tailwind's default palette)
 drop --color-blue-800 (same value as Tailwind's default palette)
 drop --default-transition-duration (Kumo's 100ms; Kumo's transitions read --kumo-transition-duration)
+drop --scroll-area-overflow-x-end (Base UI's ScrollArea sets and registers it; Kumo reads it by this name)
+drop --scroll-area-overflow-x-start (Base UI's ScrollArea sets and registers it; Kumo reads it by this name)
+drop --scroll-area-overflow-y-end (Base UI's ScrollArea sets and registers it; Kumo reads it by this name)
+drop --scroll-area-overflow-y-start (Base UI's ScrollArea sets and registers it; Kumo reads it by this name)
 keyframes bounce-in -> kumo-bounce-in
 keyframes clipboard-toast-bump -> kumo-clipboard-toast-bump
 keyframes float -> kumo-float
