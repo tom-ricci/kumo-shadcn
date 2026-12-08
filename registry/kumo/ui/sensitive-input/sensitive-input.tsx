@@ -1,7 +1,7 @@
 import { Eye, EyeSlash } from "@/lib/kumo/icons";
 
 // Kumo, packages/kumo/src/components/sensitive-input/sensitive-input.tsx from https://github.com/cloudflare/kumo
-// (release cloudflare/kumo@2.19.1), copied by the kumo-shadcn registry (https://github.com/tom-ricci/kumo-shadcn).
+// (release cloudflare/kumo@2.20.0), copied by the kumo-shadcn registry (https://github.com/tom-ricci/kumo-shadcn).
 // Changes from Kumo's file: import paths.
 // Also changed: Kumo's type scale classes (text-xs, text-sm, text-base, text-lg) read --kumo-font-size-* and --kumo-line-height-*, not your theme's --text-*.
 // Also changed: transitions without a duration-* class use --kumo-transition-duration (Kumo's 100ms), not your theme's default duration.
@@ -493,7 +493,6 @@ export const SensitiveInput = forwardRef<HTMLInputElement, SensitiveInputProps>(
             ref={containerRef}
             // Cannot use <button> here because containerContent contains interactive button elements (Copy, Reveal).
             // Using role="button" with proper keyboard handling instead.
-            // oxlint-disable-next-line prefer-tag-over-role
             role="button"
             data-kumo-component="SensitiveInput"
             data-kumo-part="masked-container"

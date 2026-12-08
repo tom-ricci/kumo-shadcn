@@ -1,7 +1,7 @@
 import { Combobox as ComboboxBase } from "@base-ui/react/combobox";
 
 // Kumo, packages/kumo/src/components/combobox/combobox.tsx from https://github.com/cloudflare/kumo
-// (release cloudflare/kumo@2.19.1), copied by the kumo-shadcn registry (https://github.com/tom-ricci/kumo-shadcn).
+// (release cloudflare/kumo@2.20.0), copied by the kumo-shadcn registry (https://github.com/tom-ricci/kumo-shadcn).
 // Changes from Kumo's file: import paths.
 // Also changed: hover/selected backgrounds that use Kumo's tint read --kumo-highlight first.
 // Also changed: Kumo's type scale classes (text-xs, text-sm, text-base, text-lg) read --kumo-font-size-* and --kumo-line-height-*, not your theme's --text-*.
@@ -624,52 +624,62 @@ function TriggerMultipleWithInput<ValueType>({
   const { size, hasError } = useContext(ComboboxContext);
   // Determine which value to use for rendering chips
   const chipsToRender = controlledValue;
-  const renderTriggerInput = (className: string) => (
+  const renderTriggerInput = (inputClassName: string) => (
     <ComboboxBase.Input
       {...omitUndefined(inputProps)}
       placeholder={placeholder}
-      className={className}
+      className={inputClassName}
     />
   );
 
   return (
-    <ComboboxBase.Chips
+    <ComboboxBase.InputGroup
+      data-kumo-component="Combobox"
+      data-kumo-part="trigger-multiple"
       className={cn(
-        inputVariants({ size, variant: hasError ? "error" : "default" }),
-        "flex flex-col",
-        "gap-1 px-1.5 py-1",
+        inputVariants({
+          size,
+          variant: hasError ? "error" : "default",
+          parentFocusIndicator: true,
+        }),
+        "flex cursor-text flex-col",
+        "px-1.5 py-1",
         sizeToMinHeight[size],
         "h-auto",
         "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50",
         className,
       )}
     >
-      {inputSide === "top" &&
-        renderTriggerInput("w-full border-0 bg-inherit px-2 py-1")}
-      {/* Chips container */}
-      <div className="flex flex-1 flex-wrap items-center gap-1.5">
-        {/* Render chips from controlled value if provided */}
-        {chipsToRender !== undefined &&
-          chipsToRender.length > 0 &&
-          chipsToRender.map((item) => renderItem(item))}
-        {/* Also render from BaseUI's internal value for user selections */}
-        <ComboboxBase.Value>
-          {(internalValue: ValueType[]) => {
-            // Skip rendering if using controlled value (to avoid duplicates)
-            if (chipsToRender !== undefined) return null;
-            return (
-              <Fragment>
-                {internalValue.map((item) => renderItem(item))}
-              </Fragment>
-            );
-          }}
-        </ComboboxBase.Value>
-        {inputSide === "right" &&
+      <ComboboxBase.Chips className="flex flex-1 flex-col gap-1">
+        {inputSide === "top" &&
           renderTriggerInput(
-            "min-w-[100px] flex-1 border-0 bg-inherit px-2 py-1",
+            "w-full border-0 bg-transparent px-2 py-1 outline-none",
           )}
-      </div>
-    </ComboboxBase.Chips>
+        {/* Chips container */}
+        <div className="flex flex-1 flex-wrap items-center gap-1.5">
+          {/* Render chips from controlled value if provided */}
+          {chipsToRender !== undefined &&
+            chipsToRender.length > 0 &&
+            chipsToRender.map((item) => renderItem(item))}
+          {/* Also render from BaseUI's internal value for user selections */}
+          <ComboboxBase.Value>
+            {(internalValue: ValueType[]) => {
+              // Skip rendering if using controlled value (to avoid duplicates)
+              if (chipsToRender !== undefined) return null;
+              return (
+                <Fragment>
+                  {internalValue.map((item) => renderItem(item))}
+                </Fragment>
+              );
+            }}
+          </ComboboxBase.Value>
+          {inputSide === "right" &&
+            renderTriggerInput(
+              "min-w-[100px] flex-1 border-0 bg-transparent px-2 py-1 outline-none",
+            )}
+        </div>
+      </ComboboxBase.Chips>
+    </ComboboxBase.InputGroup>
   );
 }
 

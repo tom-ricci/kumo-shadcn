@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "kumo-theme",
   "title": "Kumo theme",
-  "description": "Kumo's own colors and type scale, as Kumo ships them (light, dark, and Kumo's fedramp theme). Install one theme item: kumo-theme, kumo-cloudflare or kumo-binding. From @cloudflare/kumo@2.19.1.",
+  "description": "Kumo's own colors and type scale, as Kumo ships them (light, dark, and Kumo's fedramp theme). Install one theme item: kumo-theme, kumo-cloudflare or kumo-binding. From @cloudflare/kumo@2.20.0.",
   "registryDependencies": [
     "https://kumo-shadcn.thomasricci.dev/r/kumo-base.json"
   ],

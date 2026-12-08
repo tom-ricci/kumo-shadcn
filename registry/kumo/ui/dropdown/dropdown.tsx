@@ -1,7 +1,7 @@
 import { Menu as DropdownMenuPrimitive } from "@base-ui/react/menu";
 
 // Kumo, packages/kumo/src/components/dropdown/dropdown.tsx from https://github.com/cloudflare/kumo
-// (release cloudflare/kumo@2.19.1), copied by the kumo-shadcn registry (https://github.com/tom-ricci/kumo-shadcn).
+// (release cloudflare/kumo@2.20.0), copied by the kumo-shadcn registry (https://github.com/tom-ricci/kumo-shadcn).
 // Changes from Kumo's file: import paths.
 // Also changed: hover/selected backgrounds that use Kumo's tint read --kumo-highlight first.
 // Also changed: Kumo's type scale classes (text-xs, text-sm, text-base, text-lg) read --kumo-font-size-* and --kumo-line-height-*, not your theme's --text-*.
@@ -276,6 +276,14 @@ type DropdownMenuContentProps = React.ComponentPropsWithoutRef<
   typeof DropdownMenuPositioner
 > & {
   /**
+   * How to align the menu against the trigger. `"end"` lines the menu up with
+   * the trigger's end edge, which suits split buttons and right-aligned actions.
+   * @default "end"
+   */
+  align?: React.ComponentPropsWithoutRef<
+    typeof DropdownMenuPositioner
+  >["align"];
+  /**
    * Container element for the portal. Use this to render the dropdown inside
    * a Shadow DOM or custom container. Overrides `KumoPortalProvider` context.
    * @default document.body (or KumoPortalProvider container if set)
@@ -295,9 +303,9 @@ type DropdownMenuContentProps = React.ComponentPropsWithoutRef<
 const DropdownMenuContent = React.forwardRef<
   React.ElementRef<typeof DropdownMenuPositioner>,
   DropdownMenuContentProps
->(({ className, children, container, ...props }, ref) => (
+>(({ className, children, container, align = "end", ...props }, ref) => (
   <DropdownMenuPortal container={container}>
-    <DropdownMenuPositioner ref={ref} {...props}>
+    <DropdownMenuPositioner ref={ref} align={align} {...props}>
       <DropdownMenuPopup className={className}>{children}</DropdownMenuPopup>
     </DropdownMenuPositioner>
   </DropdownMenuPortal>
@@ -314,10 +322,17 @@ DropdownMenuContent.displayName = "DropdownMenuContent";
  */
 const DropdownMenuSubContent = React.forwardRef<
   React.ElementRef<typeof DropdownMenuContent>,
-  DropdownMenuContentProps
+  Omit<DropdownMenuContentProps, "align"> & {
+    /**
+     * How to align the submenu against its SubTrigger.
+     * @default "start"
+     */
+    align?: DropdownMenuContentProps["align"];
+  }
 >(
   (
     {
+      align = "start",
       sideOffset = submenuSideOffset,
       alignOffset = submenuAlignOffset,
       ...props
@@ -326,6 +341,7 @@ const DropdownMenuSubContent = React.forwardRef<
   ) => (
     <DropdownMenuContent
       ref={ref}
+      align={align}
       sideOffset={sideOffset}
       alignOffset={alignOffset}
       {...props}

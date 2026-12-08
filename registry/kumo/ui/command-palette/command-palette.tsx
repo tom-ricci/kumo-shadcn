@@ -8,7 +8,7 @@ import {
 } from "react";
 
 // Kumo, packages/kumo/src/components/command-palette/command-palette.tsx from https://github.com/cloudflare/kumo
-// (release cloudflare/kumo@2.19.1), copied by the kumo-shadcn registry (https://github.com/tom-ricci/kumo-shadcn).
+// (release cloudflare/kumo@2.20.0), copied by the kumo-shadcn registry (https://github.com/tom-ricci/kumo-shadcn).
 // Changes from Kumo's file: import paths.
 // Also changed: Kumo's type scale classes (text-xs, text-sm, text-base, text-lg) read --kumo-font-size-* and --kumo-line-height-*, not your theme's --text-*.
 // Also changed: transitions without a duration-* class use --kumo-transition-duration (Kumo's 100ms), not your theme's default duration.
@@ -381,7 +381,7 @@ function Item<T>({
       onClick={onClick}
       className={cn(
         "group flex w-full items-center gap-3 px-2 py-1.5 text-left text-(length:--kumo-font-size-base)/[var(--tw-leading,var(--kumo-line-height-base))] transition-colors duration-(--kumo-transition-duration)",
-        "cursor-pointer data-[highlighted]:bg-kumo-overlay",
+        "cursor-pointer data-[highlighted]:bg-kumo-fill",
         "rounded-lg",
         disabled && "cursor-default opacity-50",
         className,
@@ -524,7 +524,7 @@ function ResultItem<T>({
         "group flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left transition-colors duration-(--kumo-transition-duration)",
         nonInteractive
           ? "cursor-default"
-          : "cursor-pointer data-[highlighted]:bg-kumo-overlay",
+          : "cursor-pointer data-[highlighted]:bg-kumo-fill",
       )}
     >
       {icon && (
@@ -766,6 +766,11 @@ function PanelInput({
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLInputElement>) => {
+      // Leave keys to an IME that is still composing (keyCode 229 covers Safari).
+      // Checked before the consumer handler so custom Escape/Backspace logic
+      // doesn't fire when the user is only cancelling a conversion.
+      if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+
       // Let consumer handle first (e.g., for custom Escape/Backspace behavior)
       onKeyDownProp?.(e);
       if (e.defaultPrevented) return;

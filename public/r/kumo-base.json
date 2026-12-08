@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "kumo-base",
   "title": "Kumo base styles",
-  "description": "Kumo's keyframes, helper classes and Tailwind token registration (from @cloudflare/kumo@2.19.1), all under kumo- names. Every Kumo component installs it. Add a theme item too.",
+  "description": "Kumo's keyframes, helper classes and Tailwind token registration (from @cloudflare/kumo@2.20.0), all under kumo- names. Every Kumo component installs it. Add a theme item too.",
   "cssVars": {
     "theme": {
       "--ease-kumo-bounce": "cubic-bezier(0.2, 0, 0, 1.5)",
