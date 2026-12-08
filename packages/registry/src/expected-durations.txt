@@ -7,13 +7,13 @@
 # occurrence gets reviewed. Line numbers are informational.
 components/breadcrumbs/breadcrumbs.tsx:164 transition-[opacity]
 components/button/button.tsx:82 transition-colors
-components/chart/GlobeMap.tsx:522 transition-opacity
+components/chart/GlobeMap.tsx:524 transition-opacity
 components/cloudflare-logo/cloudflare-logo.tsx:266 transition-all
 components/command-palette/command-palette.tsx:355 transition-colors
 components/command-palette/command-palette.tsx:496 transition-colors
 components/command-palette/command-palette.tsx:541 transition-opacity
 components/date-picker/date-picker.tsx:77 transition-colors
-components/dropdown/dropdown.tsx:502 transition-colors
+components/dropdown/dropdown.tsx:518 transition-colors
 components/inline-copy-text/inline-copy-text.tsx:236 transition-opacity
 components/layer-dialog/layer-dialog.tsx:479 transition-opacity
 components/layer-dialog/layer-dialog.tsx:481 transition-opacity

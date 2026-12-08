@@ -288,6 +288,13 @@ const KUMO_MARKERS = new Set(["data-mode", "data-theme"]);
 const hasKumo = (name: string) => name.includes("kumo");
 // Tailwind theme namespaces Kumo's base CSS uses, and their utility prefix.
 const THEME_NAMESPACES: Record<string, string> = { animate: "animate", ease: "ease" };
+// Custom properties Base UI writes on its own elements while they run (the
+// ScrollArea viewport's distance to each edge). Kumo's classes read them by
+// these names, so they keep them. Kumo's @property rules for them are dropped:
+// Base UI registers the same properties itself outside WebKit, and a global
+// registration from the registry would also change the app's own Base UI
+// scroll areas in Safari, where Base UI skips it on purpose.
+const BASE_UI_PROPS = new Set(["--scroll-area-overflow-x-start", "--scroll-area-overflow-x-end", "--scroll-area-overflow-y-start", "--scroll-area-overflow-y-end"]);
 
 interface NamespacePlan {
   classes: Map<string, string>; // CSS class -> renamed class
@@ -315,7 +322,8 @@ function namespacePlan(): NamespacePlan {
   for (const file of ["kumo-binding.css", "kumo.css"]) {
     parseCss(join(src, "styles", file)).walk((node) => {
       if (node.type === "atrule" && node.name === "keyframes" && !hasKumo(node.params)) plan.keyframes.set(node.params.trim(), `kumo-${node.params.trim()}`);
-      if (node.type === "atrule" && node.name === "property" && !hasKumo(node.params)) plan.props.set(node.params.trim(), `--kumo-${node.params.trim().slice(2)}`);
+      if (node.type === "atrule" && node.name === "property" && BASE_UI_PROPS.has(node.params.trim())) plan.dropped.set(node.params.trim(), "Base UI's ScrollArea sets and registers it; Kumo reads it by this name");
+      else if (node.type === "atrule" && node.name === "property" && !hasKumo(node.params)) plan.props.set(node.params.trim(), `--kumo-${node.params.trim().slice(2)}`);
       if (node.type === "rule" && !(node.parent?.type === "atrule" && (node.parent as AtRule).name === "keyframes")) {
         for (const complex of postcss.list.comma(node.selector)) {
           if (kumoScoped(complex)) continue;
@@ -327,6 +335,7 @@ function namespacePlan(): NamespacePlan {
         }
       }
       if (node.type !== "decl" || !node.prop.startsWith("--") || hasKumo(node.prop)) return;
+      if (BASE_UI_PROPS.has(node.prop)) fail(`Kumo's ${file} sets Base UI's ${node.prop}; teach generate.ts what to do with it`);
       const inTheme = node.parent?.type === "atrule" && (node.parent as AtRule).name === "theme";
       if (!inTheme) {
         plan.props.set(node.prop, `--kumo-${node.prop.slice(2)}`);
@@ -378,7 +387,10 @@ function renameSelector(selector: string): string {
 function namespaceCss(rootNode: postcss.Root) {
   rootNode.walk((node) => {
     if (node.type === "atrule" && node.name === "keyframes") node.params = ns.keyframes.get(node.params.trim()) ?? node.params;
-    else if (node.type === "atrule" && node.name === "property") node.params = ns.props.get(node.params.trim()) ?? node.params;
+    else if (node.type === "atrule" && node.name === "property") {
+      if (ns.dropped.has(node.params.trim())) return void node.remove();
+      node.params = ns.props.get(node.params.trim()) ?? node.params;
+    }
     else if (node.type === "rule" && !(node.parent?.type === "atrule" && (node.parent as AtRule).name === "keyframes")) node.selector = renameSelector(node.selector);
     else if (node.type === "decl") {
       if (ns.dropped.has(node.prop)) return void node.remove();
