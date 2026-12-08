@@ -181,8 +181,8 @@ expected="$here/expected-errors-$framework.txt"
 normalize() {
   sed -E 's/\x1b\[[0-9;]*m//g' | sed -nE \
     -e 's#^([^ (]+)\([0-9]+,[0-9]+\): error (TS[0-9]+):.*#\1 \2#p' \
-    -e 's#^\[([A-Z_]+)\] (.*)$#build \1 \2#p' \
-    -e 's#^Build failed with ([0-9]+) errors?:.*#build: failed with \1 errors#p' \
+    -e 's#^ *\[([A-Z_]+)\] (.*)$#build \1 \2#p' \
+    -e 's#^ *Build failed with ([0-9]+) errors?:.*#build: failed with \1 errors#p' \
     -e 's#^Error: You.re importing a module that depends on `([^`]+)` into a React Server Component module.*#build server-component imports \1#p' |
     sed -E -e "s#(^|\")$(dir "$ui_alias")/#\1<ui>/#g" -e "s#(^|\")$(dir "$lib_alias")/#\1<lib>/#g" -e "s#(^|\")$(dir @/components)/#\1<components>/#g"
 }
