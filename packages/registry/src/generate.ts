@@ -104,8 +104,18 @@ function areaOf(file: string): Area | undefined {
   return undefined;
 }
 
+// Blocks the registry leaves out for now, with the reason. Each one must
+// still exist in Kumo, so the list can't go stale.
+const SKIPPED_BLOCKS: Record<string, string> = {
+  artifacts: "imports Kumo's Shiki module (src/code), which the registry doesn't ship",
+};
+for (const [block, why] of Object.entries(SKIPPED_BLOCKS)) {
+  if (!existsSync(join(src, "blocks", block))) fail(`skipped block ${block} is gone from Kumo: remove it from SKIPPED_BLOCKS`);
+  console.log(`skipped block: ${block} (${why})`);
+}
+
 const included = new Set(
-  [...subdirs(join(src, "components")).map((d) => join(src, "components", d)), ...subdirs(join(src, "blocks")).map((d) => join(src, "blocks", d)), join(src, "utils")]
+  [...subdirs(join(src, "components")).map((d) => join(src, "components", d)), ...subdirs(join(src, "blocks")).filter((d) => !(d in SKIPPED_BLOCKS)).map((d) => join(src, "blocks", d)), join(src, "utils")]
     .flatMap(listSource),
 );
 
@@ -231,7 +241,11 @@ function variantsOf(prefix: string): string[] {
   return out;
 }
 function hookHighlights(where: string, text: string): string {
-  return text.replace(/(?<=^|[\s"'`])((?:[^\s"'`:]*(?:\[[^\]\s]*\])?[^\s"'`:]*:)+)bg-kumo-tint(?=[\s"'`]|$)/gm, (token, prefix: string, offset: number) => {
+  // Each variant is plain characters and [...] groups up to a top-level ":".
+  // A "[" always opens a group, so a token matches only one way: two adjacent
+  // runs of the same class backtracked exponentially on Kumo 2.22's long
+  // button-group selectors.
+  return text.replace(/(?<=^|[\s"'`])((?:(?:[^\s"'`:[]|\[[^\]\s]*\])*:)+)bg-kumo-tint(?=[\s"'`]|$)/gm, (token, prefix: string, offset: number) => {
     const states = variantsOf(prefix).map((v) => v.replace(/\/.*$/, ""));
     if (!states.some((v) => HIGHLIGHT_STATES.has(v))) return token;
     highlightHits.push(`${where}:${text.slice(0, offset).split("\n").length} ${token}`);
