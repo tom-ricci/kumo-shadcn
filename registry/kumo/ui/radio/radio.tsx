@@ -10,7 +10,7 @@ import {
 } from "react";
 
 // Kumo, packages/kumo/src/components/radio/radio.tsx from https://github.com/cloudflare/kumo
-// (release cloudflare/kumo@2.20.0), copied by the kumo-shadcn registry (https://github.com/tom-ricci/kumo-shadcn).
+// (release cloudflare/kumo@2.22.0), copied by the kumo-shadcn registry (https://github.com/tom-ricci/kumo-shadcn).
 // Changes from Kumo's file: import paths.
 // Also changed: Kumo's type scale classes (text-xs, text-sm, text-base, text-lg) read --kumo-font-size-* and --kumo-line-height-*, not your theme's --text-*.
 // Also changed: cn comes from your shadcn utils (@/lib/utils).
@@ -292,6 +292,14 @@ export interface RadioGroupProps<Value = string> {
   controlPosition?: RadioControlPosition;
   /** Form submission name for the radio group */
   name?: string;
+  /** Whether the user must choose a value before submitting the form. */
+  required?: boolean;
+  /** Whether the user can see but not change the selected value. */
+  readOnly?: boolean;
+  /** Id of the form the radio group belongs to, when it sits outside it. */
+  form?: BaseRadioGroupNamespace.Props["form"];
+  /** Ref to the hidden input that holds the selected value. */
+  inputRef?: BaseRadioGroupNamespace.Props["inputRef"];
   /** Additional CSS classes */
   className?: string;
 }
@@ -559,18 +567,19 @@ function RadioGroup<Value = string>({
   disabled,
   controlPosition,
   name,
+  required,
+  readOnly,
+  form,
+  inputRef,
   className,
 }: RadioGroupProps<Value>) {
-  const segmentedChildren =
-    appearance === "segmented" ? Children.toArray(children) : null;
-  const composableLegends = segmentedChildren?.filter(
-    (child) => isValidElement(child) && child.type === RadioLegend,
-  );
-  const itemChildren = segmentedChildren
-    ? segmentedChildren.filter(
-        (child) => !(isValidElement(child) && child.type === RadioLegend),
-      )
-    : children;
+  // Lift Radio.Legend out of the items container: card and segmented groups
+  // draw a border around it, and the legend belongs to the fieldset.
+  const childArray = Children.toArray(children);
+  const isLegend = (child: ReactNode) =>
+    isValidElement(child) && child.type === RadioLegend;
+  const composableLegends = childArray.filter(isLegend);
+  const itemChildren = childArray.filter((child) => !isLegend(child));
 
   return (
     <RadioGroupContext.Provider
@@ -590,6 +599,10 @@ function RadioGroup<Value = string>({
             }
             disabled={disabled}
             name={name}
+            required={required}
+            readOnly={readOnly}
+            form={form}
+            inputRef={inputRef}
           />
         }
         disabled={disabled}

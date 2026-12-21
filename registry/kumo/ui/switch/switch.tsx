@@ -1,7 +1,7 @@
 import { Switch as BaseSwitch } from "@base-ui/react/switch";
 
 // Kumo, packages/kumo/src/components/switch/switch.tsx from https://github.com/cloudflare/kumo
-// (release cloudflare/kumo@2.20.0), copied by the kumo-shadcn registry (https://github.com/tom-ricci/kumo-shadcn).
+// (release cloudflare/kumo@2.22.0), copied by the kumo-shadcn registry (https://github.com/tom-ricci/kumo-shadcn).
 // Changes from Kumo's file: import paths.
 // Also changed: Kumo's type scale classes (text-xs, text-sm, text-base, text-lg) read --kumo-font-size-* and --kumo-line-height-*, not your theme's --text-*.
 // Also changed: cn comes from your shadcn utils (@/lib/utils).
@@ -30,7 +30,9 @@ import { Switch as BaseSwitch } from "@base-ui/react/switch";
 // THE SOFTWARE.
 
 import {
+  Children,
   forwardRef,
+  isValidElement,
   type ButtonHTMLAttributes,
   type Ref,
   type ReactNode,
@@ -146,29 +148,45 @@ const SwitchGroupContext = createContext<{ controlFirst: boolean }>({
  * @property {string} label - Label text for the switch (Field wrapper is built-in)
  * @property {boolean} [controlFirst] - When true (default), switch appears before label
  */
+/**
+ * Form props that belong on Base UI's `Switch.Root`, which renders the hidden
+ * input a form submits. On the visible `<button>` they would do nothing.
+ */
+type SwitchFormProps = Pick<
+  BaseSwitch.Root.Props,
+  | "defaultChecked"
+  | "form"
+  | "inputRef"
+  | "name"
+  | "readOnly"
+  | "uncheckedValue"
+  | "value"
+>;
+
 export type SwitchProps = Omit<
   ButtonHTMLAttributes<HTMLButtonElement>,
-  "children"
-> & {
-  /** Visual variant: "default" (pill, brand color) or "neutral" (squircle, monochrome) */
-  variant?: SwitchVariant;
-  /** Label content for the switch (Field wrapper is built-in) - can be a string or any React node. Optional when used standalone for visual-only purposes. */
-  label?: ReactNode;
-  /** Tooltip content to display next to the label via an info icon */
-  labelTooltip?: ReactNode;
-  /**
-   * Whether the switch is required.
-   * When explicitly false, shows "(optional)" text after the label.
-   */
-  required?: boolean;
-  /** When true (default), switch appears before label. When false, label appears before switch. */
-  controlFirst?: boolean;
-  size?: KumoSwitchSize;
-  checked?: boolean;
-  disabled?: boolean;
-  onCheckedChange?: (checked: boolean) => void;
-  transitioning?: boolean;
-};
+  "children" | keyof SwitchFormProps
+> &
+  SwitchFormProps & {
+    /** Visual variant: "default" (pill, brand color) or "neutral" (squircle, monochrome) */
+    variant?: SwitchVariant;
+    /** Label content for the switch (Field wrapper is built-in) - can be a string or any React node. Optional when used standalone for visual-only purposes. */
+    label?: ReactNode;
+    /** Tooltip content to display next to the label via an info icon */
+    labelTooltip?: ReactNode;
+    /**
+     * Whether the switch must be on before the form submits.
+     * When explicitly false, shows "(optional)" text after the label.
+     */
+    required?: boolean;
+    /** When true (default), switch appears before label. When false, label appears before switch. */
+    controlFirst?: boolean;
+    size?: KumoSwitchSize;
+    checked?: boolean;
+    disabled?: boolean;
+    onCheckedChange?: (checked: boolean) => void;
+    transitioning?: boolean;
+  };
 
 /**
  * Switch group component props (with built-in Fieldset)
@@ -228,7 +246,10 @@ export interface SwitchGroupProps {
 /**
  * Individual switch item within a group
  */
-export type SwitchItemProps = {
+export type SwitchItemProps = Pick<
+  SwitchFormProps,
+  "defaultChecked" | "name" | "value"
+> & {
   /** Visual variant: "default" or "error" for validation failures */
   variant?: SwitchVariant;
   /** Label text displayed next to switch */
@@ -237,6 +258,8 @@ export type SwitchItemProps = {
   className?: string;
   checked?: boolean;
   disabled?: boolean;
+  /** Whether the switch must be on before the form submits. */
+  required?: boolean;
   onCheckedChange?: (checked: boolean) => void;
   size?: KumoSwitchSize;
   transitioning?: boolean;
@@ -258,6 +281,13 @@ const SwitchBase = forwardRef<HTMLButtonElement, SwitchProps>(
       onCheckedChange,
       transitioning,
       id,
+      defaultChecked,
+      form,
+      inputRef,
+      name,
+      readOnly,
+      uncheckedValue,
+      value,
       ...props
     },
     ref,
@@ -269,7 +299,15 @@ const SwitchBase = forwardRef<HTMLButtonElement, SwitchProps>(
         ref={ref}
         id={id}
         checked={checked}
+        defaultChecked={defaultChecked}
         disabled={disabled}
+        form={form}
+        inputRef={inputRef}
+        name={name}
+        readOnly={readOnly}
+        required={required}
+        uncheckedValue={uncheckedValue}
+        value={value}
         onCheckedChange={onCheckedChange}
         nativeButton
         render={(rootProps, state) => {
@@ -395,12 +433,16 @@ const SwitchItem = forwardRef<HTMLButtonElement, SwitchItemProps>(
     {
       className,
       checked,
+      defaultChecked,
       disabled,
       size = "base",
       variant = "default",
       label,
+      name,
+      required,
       onCheckedChange,
       transitioning,
+      value,
     },
     ref,
   ) => {
@@ -422,7 +464,11 @@ const SwitchItem = forwardRef<HTMLButtonElement, SwitchItemProps>(
         <BaseSwitch.Root
           ref={ref}
           checked={checked}
+          defaultChecked={defaultChecked}
           disabled={disabled}
+          name={name}
+          required={required}
+          value={value}
           onCheckedChange={onCheckedChange}
           nativeButton
           render={(rootProps, state) => {
@@ -537,6 +583,10 @@ function SwitchLegend({ children, className }: SwitchLegendProps) {
 
 SwitchLegend.displayName = "Switch.Legend";
 
+function isSwitchLegend(child: ReactNode) {
+  return isValidElement(child) && child.type === SwitchLegend;
+}
+
 // Switch.Group with built-in Fieldset
 function SwitchGroup({
   legend,
@@ -547,6 +597,12 @@ function SwitchGroup({
   controlFirst = true,
   className,
 }: SwitchGroupProps) {
+  // Lift Switch.Legend out of the items container so it sits directly in the
+  // fieldset with the same spacing as the `legend` prop.
+  const childArray = Children.toArray(children);
+  const composableLegends = childArray.filter(isSwitchLegend);
+  const itemChildren = childArray.filter((child) => !isSwitchLegend(child));
+
   return (
     <SwitchGroupContext.Provider value={{ controlFirst }}>
       <Fieldset.Root
@@ -558,7 +614,14 @@ function SwitchGroup({
             {legend}
           </Fieldset.Legend>
         )}
-        <div className="flex flex-col gap-2">{children}</div>
+        {composableLegends}
+        <div
+          data-kumo-component="Switch"
+          data-kumo-part="items"
+          className="flex flex-col gap-2"
+        >
+          {itemChildren}
+        </div>
         {error && <p className="text-(length:--kumo-font-size-sm)/[var(--tw-leading,var(--kumo-line-height-sm))] text-kumo-danger">{error}</p>}
         {description && (
           <p className="text-(length:--kumo-font-size-sm)/[var(--tw-leading,var(--kumo-line-height-sm))] leading-snug text-pretty text-kumo-subtle">

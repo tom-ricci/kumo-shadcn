@@ -1,7 +1,14 @@
-import { forwardRef, createContext, useContext, type ReactNode } from "react";
+import {
+  Children,
+  forwardRef,
+  createContext,
+  isValidElement,
+  useContext,
+  type ReactNode,
+} from "react";
 
 // Kumo, packages/kumo/src/components/checkbox/checkbox.tsx from https://github.com/cloudflare/kumo
-// (release cloudflare/kumo@2.20.0), copied by the kumo-shadcn registry (https://github.com/tom-ricci/kumo-shadcn).
+// (release cloudflare/kumo@2.22.0), copied by the kumo-shadcn registry (https://github.com/tom-ricci/kumo-shadcn).
 // Changes from Kumo's file: import paths.
 // Also changed: Kumo's type scale classes (text-xs, text-sm, text-base, text-lg) read --kumo-font-size-* and --kumo-line-height-*, not your theme's --text-*.
 // Also changed: cn comes from your shadcn utils (@/lib/utils).
@@ -176,7 +183,17 @@ const CheckboxGroupContext = createContext<{
  *   <Checkbox.Item value="sms" label="SMS notifications" />
  * </Checkbox.Group>
  */
-export type CheckboxProps = {
+export type CheckboxProps = Pick<
+  BaseCheckbox.Root.Props,
+  | "aria-describedby"
+  | "defaultChecked"
+  | "form"
+  | "id"
+  | "inputRef"
+  | "readOnly"
+  | "uncheckedValue"
+  | "value"
+> & {
   /** Visual variant: "default" or "error" for validation failures (visual only, no error text) */
   variant?: CheckboxVariant;
   /** Label content for the checkbox (enables built-in Field wrapper) - can be a string or any React node */
@@ -195,7 +212,10 @@ export type CheckboxProps = {
   onCheckedChange?: BaseCheckbox.Root.Props["onCheckedChange"];
   /** Name for form submission */
   name?: string;
-  /** Whether the field is required */
+  /**
+   * Whether the checkbox must be checked before the form submits. When
+   * explicitly `false`, shows "(optional)" text after the label.
+   */
   required?: boolean;
   /** Additional class name */
   className?: string;
@@ -352,6 +372,7 @@ const CheckboxBase = forwardRef<HTMLButtonElement, CheckboxProps>(
         ref={ref}
         data-kumo-component="Checkbox"
         name={name}
+        required={required}
         checked={checked}
         indeterminate={indeterminate}
         disabled={disabled}
@@ -591,6 +612,10 @@ function CheckboxLegend({ children, className }: CheckboxLegendProps) {
 
 CheckboxLegend.displayName = "Checkbox.Legend";
 
+function isCheckboxLegend(child: ReactNode) {
+  return isValidElement(child) && child.type === CheckboxLegend;
+}
+
 // Checkbox.Group with built-in Fieldset and CheckboxGroup
 function CheckboxGroup({
   legend,
@@ -607,6 +632,12 @@ function CheckboxGroup({
   controlFirst,
   className,
 }: CheckboxGroupProps) {
+  // Lift Checkbox.Legend out of the items container: card groups draw a
+  // border around it, and the legend belongs to the fieldset.
+  const childArray = Children.toArray(children);
+  const composableLegends = childArray.filter(isCheckboxLegend);
+  const itemChildren = childArray.filter((child) => !isCheckboxLegend(child));
+
   return (
     <CheckboxGroupContext.Provider
       value={{ controlFirst, appearance, orientation }}
@@ -631,7 +662,10 @@ function CheckboxGroup({
               {legend}
             </Fieldset.Legend>
           )}
+          {composableLegends}
           <div
+            data-kumo-component="Checkbox"
+            data-kumo-part="items"
             className={cn(
               orientation === "vertical"
                 ? appearance === "card"
@@ -642,7 +676,7 @@ function CheckboxGroup({
                   : "flex flex-row flex-wrap gap-2",
             )}
           >
-            {children}
+            {itemChildren}
           </div>
           {error && <p className="text-(length:--kumo-font-size-sm)/[var(--tw-leading,var(--kumo-line-height-sm))] text-kumo-danger">{error}</p>}
           {description && (

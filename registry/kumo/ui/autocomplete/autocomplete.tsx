@@ -1,7 +1,7 @@
 import { Autocomplete as AutocompleteBase } from "@base-ui/react/autocomplete";
 
 // Kumo, packages/kumo/src/components/autocomplete/autocomplete.tsx from https://github.com/cloudflare/kumo
-// (release cloudflare/kumo@2.20.0), copied by the kumo-shadcn registry (https://github.com/tom-ricci/kumo-shadcn).
+// (release cloudflare/kumo@2.22.0), copied by the kumo-shadcn registry (https://github.com/tom-ricci/kumo-shadcn).
 // Changes from Kumo's file: import paths.
 // Also changed: hover/selected backgrounds that use Kumo's tint read --kumo-highlight first.
 // Also changed: Kumo's type scale classes (text-xs, text-sm, text-base, text-lg) read --kumo-font-size-* and --kumo-line-height-*, not your theme's --text-*.
@@ -31,7 +31,7 @@ import { Autocomplete as AutocompleteBase } from "@base-ui/react/autocomplete";
 // THE SOFTWARE.
 
 import { CheckIcon } from "@/lib/kumo/icons";
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, forwardRef, useContext, type ReactNode } from "react";
 import { inputVariants, KUMO_INPUT_VARIANTS } from "@/components/ui/input/input";
 import { cn } from "@/lib/utils";
 import { resolveVariant } from "@/lib/kumo/resolve-variant";
@@ -175,18 +175,21 @@ function Root<ItemValue>({
   return control;
 }
 
-function InputGroup({
-  className,
-  size = KUMO_AUTOCOMPLETE_DEFAULT_VARIANTS.size,
-  placeholder,
-}: {
-  className?: string;
-  size?: KumoAutocompleteSize;
-  placeholder?: string;
-}) {
+const InputGroup = forwardRef<
+  HTMLInputElement,
+  Omit<AutocompleteBase.Input.Props, "className" | "size" | "ref"> & {
+    className?: string;
+    size?: KumoAutocompleteSize;
+  }
+>(function InputGroup(
+  { className, size = KUMO_AUTOCOMPLETE_DEFAULT_VARIANTS.size, ...props },
+  ref,
+) {
   const { hasError } = useContext(AutocompleteContext);
   return (
     <AutocompleteBase.Input
+      ref={ref}
+      {...props}
       className={cn(
         inputVariants({
           size,
@@ -196,10 +199,9 @@ function InputGroup({
         "w-full",
         className,
       )}
-      placeholder={placeholder}
     />
   );
-}
+});
 
 function Content({
   children,
@@ -208,6 +210,13 @@ function Content({
   sideOffset = 4,
   alignOffset,
   side,
+  anchor,
+  positionMethod,
+  collisionAvoidance,
+  collisionBoundary,
+  collisionPadding,
+  sticky,
+  disableAnchorTracking,
 }: {
   children?: ReactNode;
   className?: string;
@@ -215,6 +224,13 @@ function Content({
   alignOffset?: AutocompleteBase.Positioner.Props["alignOffset"];
   side?: AutocompleteBase.Positioner.Props["side"];
   sideOffset?: AutocompleteBase.Positioner.Props["sideOffset"];
+  anchor?: AutocompleteBase.Positioner.Props["anchor"];
+  positionMethod?: AutocompleteBase.Positioner.Props["positionMethod"];
+  collisionAvoidance?: AutocompleteBase.Positioner.Props["collisionAvoidance"];
+  collisionBoundary?: AutocompleteBase.Positioner.Props["collisionBoundary"];
+  collisionPadding?: AutocompleteBase.Positioner.Props["collisionPadding"];
+  sticky?: AutocompleteBase.Positioner.Props["sticky"];
+  disableAnchorTracking?: AutocompleteBase.Positioner.Props["disableAnchorTracking"];
 }) {
   return (
     <AutocompleteBase.Portal>
@@ -224,6 +240,13 @@ function Content({
         sideOffset={sideOffset}
         alignOffset={alignOffset}
         side={side}
+        anchor={anchor}
+        positionMethod={positionMethod}
+        collisionAvoidance={collisionAvoidance}
+        collisionBoundary={collisionBoundary}
+        collisionPadding={collisionPadding}
+        sticky={sticky}
+        disableAnchorTracking={disableAnchorTracking}
       >
         <AutocompleteBase.Popup
           className={(state: AutocompleteBase.Popup.State) =>

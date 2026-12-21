@@ -1,7 +1,7 @@
 import type { ReactNode, InputHTMLAttributes } from "react";
 
 // Kumo, packages/kumo/src/components/command-palette/types.ts from https://github.com/cloudflare/kumo
-// (release cloudflare/kumo@2.20.0), copied by the kumo-shadcn registry (https://github.com/tom-ricci/kumo-shadcn).
+// (release cloudflare/kumo@2.22.0), copied by the kumo-shadcn registry (https://github.com/tom-ricci/kumo-shadcn).
 // Changes from Kumo's file: import paths.
 // Unofficial; not affiliated with or endorsed by Cloudflare.
 //
@@ -27,6 +27,7 @@ import type { ReactNode, InputHTMLAttributes } from "react";
 // FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 // THE SOFTWARE.
 
+import type { Dialog as DialogBase } from "@base-ui/react/dialog";
 import type { PortalContainer } from "@/lib/kumo/portal-provider";
 
 /** A single highlight range within a string [startIndex, endIndex] (inclusive) */
@@ -96,6 +97,17 @@ export interface CommandPaletteRootProps<TGroup, TItem = TGroup> {
    * @default document.body (or KumoPortalProvider container if set)
    */
   container?: PortalContainer;
+  /**
+   * Element to focus when the palette closes. Defaults to the element that had
+   * focus before it opened. Pass a ref when the selected command moves the
+   * user somewhere else on the page.
+   */
+  finalFocus?: DialogBase.Popup.Props["finalFocus"];
+  /**
+   * Called after the open or close animation finishes. Use it to reset the
+   * search once the palette is out of view.
+   */
+  onOpenChangeComplete?: DialogBase.Root.Props["onOpenChangeComplete"];
 }
 
 /**

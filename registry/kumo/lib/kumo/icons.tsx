@@ -47,6 +47,22 @@ function useIconProps({ size, weight, color, mirrored, alt, style, strokeWidth, 
   };
 }
 
+function Kumo_ArrowClockwise(props: IconProps) {
+  return <IconPlaceholder lucide="RotateCwIcon" tabler="IconRotateClockwise" hugeicons="RotateClockwiseIcon" phosphor="ArrowClockwiseIcon" remixicon="RiLoopRightLine" {...useIconProps(props)} />;
+}
+
+function Kumo_ArrowLeft(props: IconProps) {
+  return <IconPlaceholder lucide="ArrowLeftIcon" tabler="IconArrowLeft" hugeicons="ArrowLeft02Icon" phosphor="ArrowLeftIcon" remixicon="RiArrowLeftLine" {...useIconProps(props)} />;
+}
+
+function Kumo_ArrowLineDown(props: IconProps) {
+  return <IconPlaceholder lucide="ArrowDownToLineIcon" tabler="IconArrowBarToDown" hugeicons="ArrowDownToLineIcon" phosphor="ArrowLineDownIcon" remixicon="RiArrowDownLine" {...useIconProps(props)} />;
+}
+
+function Kumo_ArrowLineUp(props: IconProps) {
+  return <IconPlaceholder lucide="ArrowUpToLineIcon" tabler="IconArrowBarToUp" hugeicons="ArrowUpToLineIcon" phosphor="ArrowLineUpIcon" remixicon="RiArrowUpLine" {...useIconProps(props)} />;
+}
+
 function Kumo_ArrowRight(props: IconProps) {
   return <IconPlaceholder lucide="ArrowRightIcon" tabler="IconArrowRight" hugeicons="ArrowRight02Icon" phosphor="ArrowRightIcon" remixicon="RiArrowRightLine" {...useIconProps(props)} />;
 }
@@ -57,6 +73,14 @@ function Kumo_ArrowSquareOut(props: IconProps) {
 
 function Kumo_ArrowsClockwise(props: IconProps) {
   return <IconPlaceholder lucide="RefreshCwIcon" tabler="IconRefresh" hugeicons="RefreshIcon" phosphor="ArrowsClockwiseIcon" remixicon="RiRefreshLine" {...useIconProps(props)} />;
+}
+
+function Kumo_ArrowsOutLineVertical(props: IconProps) {
+  return <IconPlaceholder lucide="UnfoldVerticalIcon" tabler="IconArrowsVertical" hugeicons="UnfoldMoreIcon" phosphor="ArrowsOutLineVerticalIcon" remixicon="RiExpandVerticalLine" {...useIconProps(props)} />;
+}
+
+function Kumo_BookBookmark(props: IconProps) {
+  return <IconPlaceholder lucide="BookMarkedIcon" tabler="IconBookmarks" hugeicons="BookBookmark01Icon" phosphor="BookBookmarkIcon" remixicon="RiBookMarkedLine" {...useIconProps(props)} />;
 }
 
 function Kumo_CaretDoubleLeft(props: IconProps) {
@@ -95,12 +119,28 @@ function Kumo_CheckCircle(props: IconProps) {
   return <IconPlaceholder lucide="CircleCheckIcon" tabler="IconCircleCheck" hugeicons="CheckmarkCircle02Icon" phosphor="CheckCircleIcon" remixicon="RiCheckboxCircleLine" {...useIconProps(props)} />;
 }
 
+function Kumo_Code(props: IconProps) {
+  return <IconPlaceholder lucide="CodeIcon" tabler="IconCode" hugeicons="SourceCodeIcon" phosphor="CodeIcon" remixicon="RiCodeLine" {...useIconProps(props)} />;
+}
+
 function Kumo_Copy(props: IconProps) {
   return <IconPlaceholder lucide="CopyIcon" tabler="IconCopy" hugeicons="Copy01Icon" phosphor="CopyIcon" remixicon="RiFileCopyLine" {...useIconProps(props)} />;
 }
 
 function Kumo_CopySimple(props: IconProps) {
   return <IconPlaceholder lucide="CopyIcon" tabler="IconCopy" hugeicons="Copy01Icon" phosphor="CopySimpleIcon" remixicon="RiFileCopyLine" {...useIconProps(props)} />;
+}
+
+function Kumo_DotsThree(props: IconProps) {
+  return <IconPlaceholder lucide="EllipsisIcon" tabler="IconDots" hugeicons="MoreHorizontalIcon" phosphor="DotsThreeIcon" remixicon="RiMoreLine" {...useIconProps(props)} />;
+}
+
+function Kumo_DotsThreeVertical(props: IconProps) {
+  return <IconPlaceholder lucide="EllipsisVerticalIcon" tabler="IconDotsVertical" hugeicons="MoreVerticalIcon" phosphor="DotsThreeVerticalIcon" remixicon="RiMore2Line" {...useIconProps(props)} />;
+}
+
+function Kumo_DownloadSimple(props: IconProps) {
+  return <IconPlaceholder lucide="DownloadIcon" tabler="IconDownload" hugeicons="Download01Icon" phosphor="DownloadSimpleIcon" remixicon="RiDownloadLine" {...useIconProps(props)} />;
 }
 
 function Kumo_Eye(props: IconProps) {
@@ -111,6 +151,34 @@ function Kumo_EyeSlash(props: IconProps) {
   return <IconPlaceholder lucide="EyeOffIcon" tabler="IconEyeOff" hugeicons="ViewOffIcon" phosphor="EyeSlashIcon" remixicon="RiEyeOffLine" {...useIconProps(props)} />;
 }
 
+function Kumo_File(props: IconProps) {
+  return <IconPlaceholder lucide="FileIcon" tabler="IconFile" hugeicons="File01Icon" phosphor="FileIcon" remixicon="RiFileLine" {...useIconProps(props)} />;
+}
+
+function Kumo_FilePlus(props: IconProps) {
+  return <IconPlaceholder lucide="FilePlusIcon" tabler="IconFilePlus" hugeicons="FileAddIcon" phosphor="FilePlusIcon" remixicon="RiFileAddLine" {...useIconProps(props)} />;
+}
+
+function Kumo_Folder(props: IconProps) {
+  return <IconPlaceholder lucide="FolderIcon" tabler="IconFolder" hugeicons="Folder01Icon" phosphor="FolderIcon" remixicon="RiFolderLine" {...useIconProps(props)} />;
+}
+
+function Kumo_GitBranch(props: IconProps) {
+  return <IconPlaceholder lucide="GitBranchIcon" tabler="IconGitBranch" hugeicons="GitBranchIcon" phosphor="GitBranchIcon" remixicon="RiGitBranchLine" {...useIconProps(props)} />;
+}
+
+function Kumo_GitCommit(props: IconProps) {
+  return <IconPlaceholder lucide="GitCommitHorizontalIcon" tabler="IconGitCommit" hugeicons="GitCommitIcon" phosphor="GitCommitIcon" remixicon="RiGitCommitLine" {...useIconProps(props)} />;
+}
+
+function Kumo_GitDiff(props: IconProps) {
+  return <IconPlaceholder lucide="GitCompareIcon" tabler="IconGitCompare" hugeicons="GitCompareIcon" phosphor="GitDiffIcon" remixicon="RiGitPullRequestLine" {...useIconProps(props)} />;
+}
+
+function Kumo_GitFork(props: IconProps) {
+  return <IconPlaceholder lucide="GitForkIcon" tabler="IconGitFork" hugeicons="GitForkIcon" phosphor="GitForkIcon" remixicon="RiGitForkLine" {...useIconProps(props)} />;
+}
+
 function Kumo_GlobeHemisphereWest(props: IconProps) {
   return <IconPlaceholder lucide="EarthIcon" tabler="IconWorld" hugeicons="Globe02Icon" phosphor="GlobeHemisphereWestIcon" remixicon="RiEarthLine" {...useIconProps(props)} />;
 }
@@ -119,12 +187,36 @@ function Kumo_Info(props: IconProps) {
   return <IconPlaceholder lucide="InfoIcon" tabler="IconInfoCircle" hugeicons="InformationCircleIcon" phosphor="InfoIcon" remixicon="RiInformationLine" {...useIconProps(props)} />;
 }
 
+function Kumo_LockSimple(props: IconProps) {
+  return <IconPlaceholder lucide="LockIcon" tabler="IconLock" hugeicons="LockIcon" phosphor="LockSimpleIcon" remixicon="RiLockLine" {...useIconProps(props)} />;
+}
+
 function Kumo_MagnifyingGlass(props: IconProps) {
   return <IconPlaceholder lucide="SearchIcon" tabler="IconSearch" hugeicons="Search01Icon" phosphor="MagnifyingGlassIcon" remixicon="RiSearchLine" {...useIconProps(props)} />;
 }
 
 function Kumo_Minus(props: IconProps) {
   return <IconPlaceholder lucide="MinusIcon" tabler="IconMinus" hugeicons="MinusSignIcon" phosphor="MinusIcon" remixicon="RiSubtractLine" {...useIconProps(props)} />;
+}
+
+function Kumo_Plus(props: IconProps) {
+  return <IconPlaceholder lucide="PlusIcon" tabler="IconPlus" hugeicons="PlusSignIcon" phosphor="PlusIcon" remixicon="RiAddLine" {...useIconProps(props)} />;
+}
+
+function Kumo_Prohibit(props: IconProps) {
+  return <IconPlaceholder lucide="BanIcon" tabler="IconBan" hugeicons="UnavailableIcon" phosphor="ProhibitIcon" remixicon="RiForbidLine" {...useIconProps(props)} />;
+}
+
+function Kumo_Terminal(props: IconProps) {
+  return <IconPlaceholder lucide="TerminalIcon" tabler="IconTerminal" hugeicons="ComputerTerminal01Icon" phosphor="TerminalIcon" remixicon="RiTerminalLine" {...useIconProps(props)} />;
+}
+
+function Kumo_Trash(props: IconProps) {
+  return <IconPlaceholder lucide="TrashIcon" tabler="IconTrash" hugeicons="Delete02Icon" phosphor="TrashIcon" remixicon="RiDeleteBinLine" {...useIconProps(props)} />;
+}
+
+function Kumo_TreeStructure(props: IconProps) {
+  return <IconPlaceholder lucide="NetworkIcon" tabler="IconSitemap" hugeicons="HierarchyIcon" phosphor="TreeStructureIcon" remixicon="RiNodeTree" {...useIconProps(props)} />;
 }
 
 function Kumo_Warning(props: IconProps) {
@@ -144,9 +236,15 @@ function Kumo_X(props: IconProps) {
 }
 
 export {
+  Kumo_ArrowClockwise as ArrowClockwiseIcon,
+  Kumo_ArrowLeft as ArrowLeftIcon,
+  Kumo_ArrowLineDown as ArrowLineDownIcon,
+  Kumo_ArrowLineUp as ArrowLineUpIcon,
   Kumo_ArrowRight as ArrowRightIcon,
   Kumo_ArrowSquareOut as ArrowSquareOutIcon,
   Kumo_ArrowsClockwise as ArrowsClockwise,
+  Kumo_ArrowsOutLineVertical as ArrowsOutLineVerticalIcon,
+  Kumo_BookBookmark as BookBookmarkIcon,
   Kumo_CaretDoubleLeft as CaretDoubleLeftIcon,
   Kumo_CaretDoubleRight as CaretDoubleRightIcon,
   Kumo_CaretDown as CaretDownIcon,
@@ -156,17 +254,34 @@ export {
   Kumo_CaretUpDown as CaretUpDownIcon,
   Kumo_Check as CheckIcon,
   Kumo_CheckCircle as CheckCircleIcon,
+  Kumo_Code as CodeIcon,
   Kumo_Copy as CopyIcon,
   Kumo_CopySimple as CopySimpleIcon,
+  Kumo_DotsThree as DotsThreeIcon,
+  Kumo_DotsThreeVertical as DotsThreeVerticalIcon,
+  Kumo_DownloadSimple as DownloadSimpleIcon,
   Kumo_Eye as Eye,
   Kumo_Eye as EyeIcon,
   Kumo_EyeSlash as EyeSlash,
   Kumo_EyeSlash as EyeSlashIcon,
+  Kumo_File as FileIcon,
+  Kumo_FilePlus as FilePlusIcon,
+  Kumo_Folder as FolderIcon,
+  Kumo_GitBranch as GitBranchIcon,
+  Kumo_GitCommit as GitCommitIcon,
+  Kumo_GitDiff as GitDiffIcon,
+  Kumo_GitFork as GitForkIcon,
   Kumo_GlobeHemisphereWest as GlobeHemisphereWestIcon,
   Kumo_Info as Info,
   Kumo_Info as InfoIcon,
+  Kumo_LockSimple as LockSimpleIcon,
   Kumo_MagnifyingGlass as MagnifyingGlassIcon,
   Kumo_Minus as MinusIcon,
+  Kumo_Plus as PlusIcon,
+  Kumo_Prohibit as ProhibitIcon,
+  Kumo_Terminal as TerminalIcon,
+  Kumo_Trash as TrashIcon,
+  Kumo_TreeStructure as TreeStructureIcon,
   Kumo_Warning as WarningIcon,
   Kumo_WarningCircle as WarningCircleIcon,
   Kumo_WarningOctagon as WarningOctagonIcon,

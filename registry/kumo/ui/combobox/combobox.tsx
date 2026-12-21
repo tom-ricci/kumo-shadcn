@@ -1,7 +1,7 @@
 import { Combobox as ComboboxBase } from "@base-ui/react/combobox";
 
 // Kumo, packages/kumo/src/components/combobox/combobox.tsx from https://github.com/cloudflare/kumo
-// (release cloudflare/kumo@2.20.0), copied by the kumo-shadcn registry (https://github.com/tom-ricci/kumo-shadcn).
+// (release cloudflare/kumo@2.22.0), copied by the kumo-shadcn registry (https://github.com/tom-ricci/kumo-shadcn).
 // Changes from Kumo's file: import paths.
 // Also changed: hover/selected backgrounds that use Kumo's tint read --kumo-highlight first.
 // Also changed: Kumo's type scale classes (text-xs, text-sm, text-base, text-lg) read --kumo-font-size-* and --kumo-line-height-*, not your theme's --text-*.
@@ -242,6 +242,8 @@ function Content({
   sticky,
   disableAnchorTracking,
   container: containerProp,
+  initialFocus,
+  finalFocus,
 }: PropsWithChildren<{
   className?: string;
   align?: ComboboxBase.Positioner.Props["align"];
@@ -255,6 +257,15 @@ function Content({
   collisionPadding?: ComboboxBase.Positioner.Props["collisionPadding"];
   sticky?: ComboboxBase.Positioner.Props["sticky"];
   disableAnchorTracking?: ComboboxBase.Positioner.Props["disableAnchorTracking"];
+  /**
+   * Element to focus when the popup opens. Pass a ref to focus a field inside
+   * the popup, such as a search input under a `TriggerValue` button.
+   */
+  initialFocus?: ComboboxBase.Popup.Props["initialFocus"];
+  /**
+   * Element to focus when the popup closes. Defaults to the trigger or input.
+   */
+  finalFocus?: ComboboxBase.Popup.Props["finalFocus"];
   /**
    * Container element for the portal. Use this to render the combobox inside
    * a Shadow DOM or custom container. Overrides `KumoPortalProvider` context.
@@ -282,6 +293,8 @@ function Content({
         disableAnchorTracking={disableAnchorTracking}
       >
         <ComboboxBase.Popup
+          initialFocus={initialFocus}
+          finalFocus={finalFocus}
           className={cn(
             "flex flex-col", // flexbox layout for sticky input + scrollable list
             "max-h-[min(var(--available-height),24rem)] max-w-(--available-width) min-w-(--anchor-width) py-1.5",

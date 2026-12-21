@@ -1,7 +1,7 @@
 import { forwardRef } from "react";
 
 // Kumo, packages/kumo/src/components/cloudflare-logo/cloudflare-logo.tsx from https://github.com/cloudflare/kumo
-// (release cloudflare/kumo@2.20.0), copied by the kumo-shadcn registry (https://github.com/tom-ricci/kumo-shadcn).
+// (release cloudflare/kumo@2.22.0), copied by the kumo-shadcn registry (https://github.com/tom-ricci/kumo-shadcn).
 // Changes from Kumo's file: import paths.
 // Also changed: Kumo's type scale classes (text-xs, text-sm, text-base, text-lg) read --kumo-font-size-* and --kumo-line-height-*, not your theme's --text-*.
 // Also changed: transitions without a duration-* class use --kumo-transition-duration (Kumo's 100ms), not your theme's default duration.
@@ -122,17 +122,12 @@ export type CloudflareLogoColor =
 
 export interface CloudflareLogoProps extends React.SVGAttributes<SVGSVGElement> {
   /**
-   * Logo variant
-   * - `glyph`: Cloud icon only
-   * - `full`: Cloud icon with "CLOUDFLARE" wordmark below
+   * Show the cloud icon alone or with the Cloudflare wordmark below it.
    * @default "full"
    */
   variant?: CloudflareLogoVariant;
   /**
-   * Color scheme
-   * - `color`: Brand colors (orange/yellow cloud, dark gray wordmark)
-   * - `black`: Solid black
-   * - `white`: Solid white (for dark backgrounds)
+   * Color scheme: brand colors, solid black, or solid white for dark backgrounds.
    * @default "color"
    */
   color?: CloudflareLogoColor;

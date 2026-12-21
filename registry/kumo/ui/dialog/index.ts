@@ -1,3 +1,6 @@
+/**
+ * @deprecated Use {@link LayerDialog} instead. `Dialog` will be removed in a future major release.
+ */
 export {
   Dialog,
   DialogRoot,
@@ -14,7 +17,7 @@ export {
 } from "./dialog";
 
 // Kumo, packages/kumo/src/components/dialog/index.ts from https://github.com/cloudflare/kumo
-// (release cloudflare/kumo@2.20.0), copied by the kumo-shadcn registry (https://github.com/tom-ricci/kumo-shadcn).
+// (release cloudflare/kumo@2.22.0), copied by the kumo-shadcn registry (https://github.com/tom-ricci/kumo-shadcn).
 // Changes from Kumo's file: import paths.
 // Unofficial; not affiliated with or endorsed by Cloudflare.
 //

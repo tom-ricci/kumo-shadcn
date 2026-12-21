@@ -9,7 +9,7 @@ import {
 } from "react";
 
 // Kumo, packages/kumo/src/components/tabs/tabs.tsx from https://github.com/cloudflare/kumo
-// (release cloudflare/kumo@2.20.0), copied by the kumo-shadcn registry (https://github.com/tom-ricci/kumo-shadcn).
+// (release cloudflare/kumo@2.22.0), copied by the kumo-shadcn registry (https://github.com/tom-ricci/kumo-shadcn).
 // Changes from Kumo's file: import paths.
 // Also changed: hover/selected backgrounds that use Kumo's tint read --kumo-highlight first.
 // Also changed: Kumo's type scale classes (text-xs, text-sm, text-base, text-lg) read --kumo-font-size-* and --kumo-line-height-*, not your theme's --text-*.
@@ -108,8 +108,8 @@ export interface KumoTabsVariantsProps {
   variant?: (typeof KUMO_TABS_VARIANTS.variant)[number];
   /**
    * Tab size.
-   * - `"base"` — Default size (h-9, text-base)
-   * - `"sm"` — Compact size (h-6.5, text-xs) — matches Input size="sm"
+   * - `"base"` — Default size (h-8 segmented, h-7.5 underline, text-base)
+   * - `"sm"` — Compact size (h-5.5 segmented, h-6.5 underline, text-xs)
    * @default "base"
    */
   size?: (typeof KUMO_TABS_VARIANTS.size)[number];
@@ -133,6 +133,8 @@ export type TabsItem = {
    * @default true
    */
   nativeButton?: TabsTab.Props["nativeButton"];
+  /** Whether the tab is disabled. Remains focusable for keyboard navigation, but cannot be activated. */
+  disabled?: TabsTab.Props["disabled"];
 };
 
 /**
@@ -172,6 +174,10 @@ export type TabsProps = KumoTabsVariantsProps & {
   indicatorClassName?: string;
   /** Labels for internationalization of aria-labels. All labels have English defaults. */
   labels?: TabsLabels;
+  /** Accessible name for the tab list, when no visible heading names it. */
+  "aria-label"?: string;
+  /** Id of the element that names the tab list. */
+  "aria-labelledby"?: string;
 };
 
 /**
@@ -200,14 +206,26 @@ export function Tabs({
   labels: labelsProp,
   variant = KUMO_TABS_DEFAULT_VARIANTS.variant,
   size = KUMO_TABS_DEFAULT_VARIANTS.size,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledby,
 }: TabsProps) {
   const items: TabsItem[] = tabs ?? [];
+  const overflowWatchKey = items.map((item) => item.value).join("|");
+  const {
+    ref: listRef,
+    isRtl,
+    isOverflowing,
+    canScrollStart,
+    canScrollEnd,
+  } = useOverflowDetect(items.length > 0, overflowWatchKey);
+  const bindDrag = useHorizontalDragScroll(listRef, isOverflowing);
 
   if (items.length === 0) {
     return null;
   }
 
-  const fallbackValue = items[0]?.value;
+  const fallbackValue =
+    items.find((item) => !item.disabled)?.value ?? items[0]?.value;
   const isControlled = value !== undefined;
   const rootProps = {
     value: isControlled ? value : undefined,
@@ -217,19 +235,10 @@ export function Tabs({
   const isSegmented = variant === "segmented";
   const isUnderline = variant === "underline";
   const isSm = size === "sm";
-  const overflowWatchKey = items.map((item) => item.value).join("|");
-  const {
-    ref: listRef,
-    isRtl,
-    isOverflowing,
-    canScrollStart,
-    canScrollEnd,
-  } = useOverflowDetect(true, overflowWatchKey);
   const labels = {
     ...(isRtl ? DEFAULT_RTL_LABELS : DEFAULT_LABELS),
     ...labelsProp,
   };
-  const bindDrag = useHorizontalDragScroll(listRef, isOverflowing);
 
   return (
     <TabsPrimitive.Root
@@ -237,7 +246,8 @@ export function Tabs({
       className={cn(
         "relative isolate min-w-0 font-medium",
         isSegmented &&
-          (isSm ? "rounded-md" : "rounded-lg") + " ring ring-kumo-hairline/70",
+          (isSm ? "h-5.5 rounded" : "h-8 rounded-md") +
+            " ring ring-kumo-hairline/70",
         className,
       )}
       onValueChange={(nextValue) => {
@@ -248,23 +258,37 @@ export function Tabs({
       {/* Background element for segmented variant */}
       {isSegmented && (
         <div
+          aria-hidden="true"
+          data-kumo-component="Tabs"
+          data-kumo-part="track"
           className={cn(
-            "absolute inset-x-0 top-1/2 z-0 -translate-y-1/2 rounded-lg bg-kumo-recessed",
-            isSm ? "h-6.5" : "h-9",
+            "pointer-events-none absolute inset-x-0 top-1/2 z-0 -translate-y-1/2 bg-kumo-recessed",
+            isSm ? "h-5.5 rounded" : "h-8 rounded-md",
           )}
         />
       )}
       <TabsPrimitive.List
         ref={listRef}
+        aria-label={ariaLabel}
+        aria-labelledby={ariaLabelledby}
         activateOnFocus={activateOnFocus}
         data-kumo-overflowing={isOverflowing ? "" : undefined}
         data-overflow-start={canScrollStart ? "" : undefined}
         data-overflow-end={canScrollEnd ? "" : undefined}
         {...bindDrag()}
         className={cn(
-          "kumo-tabs-list relative flex min-w-0 shrink scroll-px-(--scroll-fade-width) items-stretch overflow-x-auto overflow-y-hidden [--scroll-fade-width:3rem]",
-          isSegmented && "rounded-lg bg-kumo-recessed px-0.5",
-          isSegmented && (isSm ? "h-6.5 rounded-md" : "h-9"),
+          "kumo-tabs-list relative flex min-w-0 shrink scroll-px-(--scroll-fade-width) items-stretch [--scroll-fade-width:3rem]",
+          isSegmented && !isOverflowing
+            ? "overflow-visible"
+            : "overflow-x-auto overflow-y-hidden",
+          isSegmented &&
+            (isOverflowing
+              ? isSm
+                ? "-top-1 -mx-0.5 h-7.5 rounded px-0.5 py-1"
+                : "-top-1 -mx-0.5 h-10 rounded-md px-0.5 py-1"
+              : isSm
+                ? "h-5.5 rounded"
+                : "h-8 rounded-md"),
           isOverflowing && "cursor-grab active:cursor-grabbing",
           isRtl && "[--scroll-fade-direction:to_left]",
           isUnderline && "gap-4 border-b border-kumo-hairline pb-2",
@@ -280,12 +304,9 @@ export function Tabs({
             value={tab.value}
             render={tab.render}
             nativeButton={tab.nativeButton}
+            disabled={tab.disabled}
             onClick={(e) => {
-              e.currentTarget.scrollIntoView({
-                behavior: "smooth",
-                block: "nearest",
-                inline: "nearest",
-              });
+              scrollTabIntoList(listRef.current, e.currentTarget, isRtl);
             }}
             className={cn(
               "relative z-2 flex items-center rounded bg-transparent whitespace-nowrap focus:ring-kumo-focus/50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-kumo-brand",
@@ -295,12 +316,13 @@ export function Tabs({
               isOverflowing
                 ? "cursor-grab active:cursor-grabbing"
                 : "cursor-pointer",
+              "data-disabled:cursor-not-allowed data-disabled:opacity-50",
               isSm ? "text-(length:--kumo-font-size-xs)/[var(--tw-leading,var(--kumo-line-height-xs))]" : "text-(length:--kumo-font-size-base)/[var(--tw-leading,var(--kumo-line-height-base))]",
               isSegmented &&
-                "my-0.5 text-kumo-subtle hover:text-kumo-default focus-visible:ring-inset aria-selected:text-kumo-default",
-              isSegmented && (isSm ? "rounded-sm px-2" : "rounded-md px-2.5"),
+                "text-kumo-subtle hover:not-data-disabled:text-kumo-default focus-visible:ring-inset aria-selected:text-kumo-default",
+              isSegmented && (isSm ? "rounded px-2" : "rounded-md px-2.5"),
               isUnderline &&
-                "text-kumo-subtle hover:bg-(--kumo-highlight,var(--color-kumo-tint)) hover:text-kumo-default aria-selected:font-medium aria-selected:text-kumo-default aria-selected:hover:bg-(--kumo-highlight,var(--color-kumo-tint))",
+                "text-kumo-subtle hover:not-data-disabled:bg-(--kumo-highlight,var(--color-kumo-tint)) hover:not-data-disabled:text-kumo-default aria-selected:font-medium aria-selected:text-kumo-default aria-selected:hover:not-data-disabled:bg-(--kumo-highlight,var(--color-kumo-tint))",
               isUnderline && (isSm ? "px-1.5 py-2.5" : "px-2 py-3"),
               tab.className,
             )}
@@ -312,6 +334,8 @@ export function Tabs({
           render={(props) => (
             <div
               {...props}
+              data-kumo-component="Tabs"
+              data-kumo-part="indicator"
               className={cn(
                 "absolute left-0 z-1",
                 "w-(--active-tab-width) translate-x-(--active-tab-left) transition-all duration-200",
@@ -395,7 +419,7 @@ function TabsOverflowControl({
         isSegmented
           ? "from-kumo-recessed via-kumo-recessed/95 to-transparent"
           : "from-kumo-base via-kumo-base/95 to-transparent",
-        isSegmented && (size === "sm" ? "w-8 rounded-md" : "w-10 rounded-lg"),
+        isSegmented && (size === "sm" ? "w-8 rounded" : "w-10 rounded-md"),
         !isSegmented && "w-8",
       )}
     >
@@ -432,6 +456,47 @@ function TabsOverflowControl({
       </span>
     </button>
   );
+}
+
+function scrollTabIntoList(
+  list: HTMLElement | null,
+  tab: HTMLElement,
+  isRtl: boolean,
+) {
+  if (!list || list.scrollWidth <= list.clientWidth) return;
+
+  const listRect = list.getBoundingClientRect();
+  const tabRect = tab.getBoundingClientRect();
+  const style = getComputedStyle(list);
+  const maxPad = Math.max(0, (listRect.width - tabRect.width) / 2);
+  const padLeft = Math.min(parseFloat(style.scrollPaddingLeft) || 0, maxPad);
+  const padRight = Math.min(parseFloat(style.scrollPaddingRight) || 0, maxPad);
+
+  let delta = 0;
+  if (isRtl) {
+    if (tabRect.right > listRect.right - padRight) {
+      delta = tabRect.right - (listRect.right - padRight);
+    } else if (tabRect.left < listRect.left + padLeft) {
+      delta = tabRect.left - (listRect.left + padLeft);
+    }
+  } else if (tabRect.left < listRect.left + padLeft) {
+    delta = tabRect.left - (listRect.left + padLeft);
+  } else if (tabRect.right > listRect.right - padRight) {
+    delta = tabRect.right - (listRect.right - padRight);
+  }
+
+  if (Math.abs(delta) < 1) return;
+
+  const behavior: ScrollBehavior =
+    typeof window !== "undefined" &&
+    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+      ? "auto"
+      : "smooth";
+  if (typeof list.scrollTo === "function") {
+    list.scrollTo({ left: list.scrollLeft + delta, behavior });
+  } else {
+    list.scrollLeft += delta;
+  }
 }
 
 function scrollTabs(
