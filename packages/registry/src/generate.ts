@@ -63,9 +63,11 @@ const depName = (ref: string) =>
 // ---------------------------------------------------------------------------
 // Source files
 
-// Areas of Kumo's src/ the registry copies. Everything else (primitives, code,
+// Areas of Kumo's src/ the registry copies. Everything else (primitives,
 // catalog, registry, command-line, styles) is out of scope, and an import
-// into it fails the build.
+// into it fails the build. Kumo's code/ (Shiki highlighting, the
+// @cloudflare/kumo/code entry) becomes the ui item CODE_ITEM: Kumo already has
+// a components/code, so it can't be called code.
 type Area = { kind: "ui" | "block" | "lib"; item: string; rel: string };
 
 const SKIP_FILE = /\.(test|spec|stories|type-spec|visual|bench)\.[cm]?tsx?$|\.d\.ts$/;
@@ -93,8 +95,11 @@ const SHADCN_UTILS = "@/lib/utils";
 const RENAMED_HELPERS: Record<string, string> = { "cn.ts": "random-id.ts" };
 const isKumoCn = (file: string, name: string) => posix(relative(src, file)) === KUMO_CN_FILE && name === "cn";
 
+const CODE_ITEM = "code-highlighted";
+const sourceDir = (kind: Area["kind"], item: string) => (item === CODE_ITEM ? "code" : `${kind === "ui" ? "components" : "blocks"}/${item}`);
 function areaOf(file: string): Area | undefined {
   const parts = posix(relative(src, file)).split("/");
+  if (parts[0] === "code" && parts.length > 1) return { kind: "ui", item: CODE_ITEM, rel: parts.slice(1).join("/") };
   if (parts[0] === "components" && parts.length > 2) return { kind: "ui", item: parts[1], rel: parts.slice(2).join("/") };
   if (parts[0] === "blocks" && parts.length > 2) return { kind: "block", item: parts[1], rel: parts.slice(2).join("/") };
   if (parts[0] === "utils" && parts.length > 1) {
@@ -104,8 +109,16 @@ function areaOf(file: string): Area | undefined {
   return undefined;
 }
 
+// Blocks the registry leaves out for now, with the reason. Each one must
+// still exist in Kumo, so the list can't go stale.
+const SKIPPED_BLOCKS: Record<string, string> = {};
+for (const [block, why] of Object.entries(SKIPPED_BLOCKS)) {
+  if (!existsSync(join(src, "blocks", block))) fail(`skipped block ${block} is gone from Kumo: remove it from SKIPPED_BLOCKS`);
+  console.log(`skipped block: ${block} (${why})`);
+}
+
 const included = new Set(
-  [...subdirs(join(src, "components")).map((d) => join(src, "components", d)), ...subdirs(join(src, "blocks")).map((d) => join(src, "blocks", d)), join(src, "utils")]
+  [...subdirs(join(src, "components")).map((d) => join(src, "components", d)), ...subdirs(join(src, "blocks")).filter((d) => !(d in SKIPPED_BLOCKS)).map((d) => join(src, "blocks", d)), join(src, "code"), join(src, "utils")]
     .flatMap(listSource),
 );
 
@@ -114,7 +127,7 @@ function resolveRelative(from: string, spec: string): string {
   const candidates = [base, `${base}.ts`, `${base}.tsx`, join(base, "index.ts"), join(base, "index.tsx")];
   const hit = candidates.find((c) => existsSync(c) && statSync(c).isFile());
   if (!hit) fail(`cannot resolve "${spec}" from ${relative(src, from)}`);
-  if (!included.has(hit)) fail(`unknown import pattern: "${spec}" in ${relative(src, from)} points outside components/blocks/utils (${relative(src, hit)})`);
+  if (!included.has(hit)) fail(`unknown import pattern: "${spec}" in ${relative(src, from)} points outside components/blocks/code/utils (${relative(src, hit)})`);
   return hit;
 }
 
@@ -231,7 +244,11 @@ function variantsOf(prefix: string): string[] {
   return out;
 }
 function hookHighlights(where: string, text: string): string {
-  return text.replace(/(?<=^|[\s"'`])((?:[^\s"'`:]*(?:\[[^\]\s]*\])?[^\s"'`:]*:)+)bg-kumo-tint(?=[\s"'`]|$)/gm, (token, prefix: string, offset: number) => {
+  // Each variant is plain characters and [...] groups up to a top-level ":".
+  // A "[" always opens a group, so a token matches only one way: two adjacent
+  // runs of the same class backtracked exponentially on Kumo 2.22's long
+  // button-group selectors.
+  return text.replace(/(?<=^|[\s"'`])((?:(?:[^\s"'`:[]|\[[^\]\s]*\])*:)+)bg-kumo-tint(?=[\s"'`]|$)/gm, (token, prefix: string, offset: number) => {
     const states = variantsOf(prefix).map((v) => v.replace(/\/.*$/, ""));
     if (!states.some((v) => HIGHLIGHT_STATES.has(v))) return token;
     highlightHits.push(`${where}:${text.slice(0, offset).split("\n").length} ${token}`);
@@ -587,6 +604,10 @@ function parse(file: string): ts.SourceFile {
 }
 const isBarrel = (file: string) => /\/index\.tsx?$/.test(file);
 let originName = ""; // the name at the origin, after following renames
+// originOf's answer for a name a barrel re-exports from a package
+// (toast's `export { Toast } from "@base-ui/react/toast"`): PACKAGE_ORIGIN
+// then the module specifier.
+const PACKAGE_ORIGIN = "\0package:";
 function originOf(file: string, name: string, seen = new Set<string>(), followRenames = false): string | undefined {
   if (seen.has(file)) return undefined;
   seen.add(file);
@@ -612,7 +633,10 @@ function originOf(file: string, name: string, seen = new Set<string>(), followRe
     if (!ts.isNamedExports(st.exportClause)) continue;
     const el = st.exportClause.elements.find((e) => e.name.text === name);
     if (!el) continue;
-    if (!target) fail(`unknown import pattern: ${relative(src, file)} re-exports ${name} from a package`);
+    if (!target) {
+      originName = (el.propertyName ?? el.name).text;
+      return PACKAGE_ORIGIN + st.moduleSpecifier.text;
+    }
     if (el.propertyName && el.propertyName.text !== name) {
       if (!followRenames) fail(`unknown import pattern: ${relative(src, file)} renames ${el.propertyName.text} to ${name}`);
       return originOf(target, el.propertyName.text, new Set(), true);
@@ -658,9 +682,19 @@ function copyFile(file: string): Copied {
       const groups = new Map<string, string[]>();
       for (const el of clause.elements as ts.NodeArray<ts.ImportSpecifier | ts.ExportSpecifier>) {
         const name = (el.propertyName ?? el.name).text;
-        const origin = originOf(target, name) ?? fail(`cannot find where ${name} is defined (imported in ${where} from "${spec}")`);
+        // A barrel may rename (`export { Breadcrumb as Breadcrumbs }`): the
+        // import then names the defining file's export and keeps the local name.
+        const origin = originOf(target, name, new Set(), true) ?? fail(`cannot find where ${name} is defined (imported in ${where} from "${spec}")`);
+        const specifier = originName === name ? el.getText(sf) : `${el.isTypeOnly ? "type " : ""}${originName} as ${el.name.text}`;
         let key: string;
-        if (isKumoCn(origin, name)) {
+        if (origin.startsWith(PACKAGE_ORIGIN)) {
+          // Imported straight from the package the barrel re-exports.
+          key = origin.slice(PACKAGE_ORIGIN.length);
+          if (reexport) fail(`unknown import pattern: ${where} re-exports ${name}, which ${relative(src, target)} re-exports from "${key}"`);
+          copied.dependencies.add(dependencyRange(packageName(key), where));
+          const types = typesPackage(packageName(key));
+          if (types) copied.devDependencies.add(types);
+        } else if (isKumoCn(origin, name)) {
           if (reexport && area.kind === "lib") continue; // the helpers no longer re-export cn
           if (reexport) fail(`unknown import pattern: ${where} re-exports cn`);
           key = SHADCN_UTILS;
@@ -676,7 +710,7 @@ function copyFile(file: string): Copied {
             copied.registryDependencies.add(originArea.item);
           }
         }
-        groups.set(key, [...(groups.get(key) ?? []), el.getText(sf)]);
+        groups.set(key, [...(groups.get(key) ?? []), specifier]);
       }
       const kw = decl ? "import" : "export";
       const typeOnly = (decl ? decl.importClause?.isTypeOnly : reexport?.isTypeOnly) ? " type" : "";
@@ -1263,7 +1297,7 @@ for (const entry of [...Object.values(kumoMeta.components), ...Object.values(kum
   for (const [item, cs] of groups) {
     const barrel = cs.find((c) => /^index\.tsx?$/.test(c.area.rel));
     if (!barrel || barrel.area.kind === "lib") continue;
-    const origin = originOf(join(src, barrel.area.kind === "ui" ? "components" : "blocks", item, barrel.area.rel), entry.name, new Set(), true);
+    const origin = originOf(join(src, sourceDir(barrel.area.kind, item), barrel.area.rel), entry.name, new Set(), true);
     if (origin && areaOf(origin)?.item === item && declaresExport(origin, originName)) metaByItem.set(item, [...(metaByItem.get(item) ?? []), entry]);
   }
 }
@@ -1284,22 +1318,24 @@ const titleOf = (name: string) => name.replace(/([a-z0-9])([A-Z])/g, "$1 $2");
 for (const [name, cs] of [...groups].sort(([a], [b]) => cmp(a, b))) {
   if (name === "kumo-utils") continue;
   const kind = cs[0].area.kind;
-  if (kind === "ui" && !exported.has(name)) console.warn(`note: components/${name} has no ./components/${name} entry in Kumo's package.json`);
+  if (kind === "ui" && name !== CODE_ITEM && !exported.has(name)) console.warn(`note: components/${name} has no ./components/${name} entry in Kumo's package.json`);
   const regDeps = union(cs, "registryDependencies").filter((d) => d !== name);
   const meta = primaryMeta(name);
   const entries = metaByItem.get(name) ?? [];
   items.push({
     name,
     type: kind === "ui" ? "registry:ui" : "registry:block",
-    title: meta ? titleOf(meta.name) : pascal(name),
-    description: meta?.description
+    title: meta ? titleOf(meta.name) : titleOf(pascal(name)),
+    description: name === CODE_ITEM
+      ? `Kumo's Shiki syntax highlighting (ShikiProvider, CodeHighlighted, useShikiHighlighter; the server helpers in server.tsx), from ${release}. Adds shiki to your dependencies.`
+      : meta?.description
       ? `${meta.description.replace(/\.?$/, ".")} Kumo ${kind === "ui" ? "component" : "block"}, from ${release}.`
       : `Kumo ${pascal(name)} ${kind === "ui" ? "component" : "block"}, from ${release}.`,
     ...(meta?.category ? { categories: [kebab(meta.category.replace(/\s+/g, ""))] } : {}),
     meta: {
       kumo: {
         release: kumoPkg.version,
-        source: `packages/kumo/src/${kind === "ui" ? "components" : "blocks"}/${name}`,
+        source: `packages/kumo/src/${sourceDir(kind, name)}`,
         ...(entries.length ? { components: entries.map((e) => e.name) } : {}),
       },
     },
